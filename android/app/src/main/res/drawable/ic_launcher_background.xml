@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 极简深邃冷岩蓝基底 -->
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="18"
+                android:startY="6"
+                android:endX="92"
+                android:endY="104"
+                android:type="linear">
+                <item android:color="#27426B" android:offset="0.0" />
+                <item android:color="#192B47" android:offset="0.54" />
+                <item android:color="#101B2E" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 顶部极轻微柔光漫射，保持纯建筑质感 -->
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="32"
+                android:centerY="18"
+                android:gradientRadius="74"
+                android:type="radial">
+                <item android:color="#24FFFFFF" android:offset="0.0" />
+                <item android:color="#00FFFFFF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

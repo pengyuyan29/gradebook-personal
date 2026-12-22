@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="成绩册·个人版（MIT 开源）：面向学生个人的纯单机离线 Android 成绩管理客户端，高透液态玻璃手机/平板双端界面、四大查分平台同步、Excel/CSV 全班成绩单导入、文理科分析、考试与学年回顾、69 枚离线成就。">
+<meta name="theme-color" content="#f5f5f7">
+<title>成绩册 · 个人版 · 开源官网与下载</title>
+<link rel="stylesheet" href="fonts/misans.css">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="studio-bg" aria-hidden="true">
+    <div class="studio-grid"></div>
+    <div class="studio-ring ring-a"></div>
+    <div class="studio-ring ring-b"></div>
+    <div class="studio-ring ring-c"></div>
+  </div>
+
+  <header class="top-nav">
+    <div class="nav-shell">
+      <a class="brand-link" href="#top" aria-label="成绩册个人版开源首页">
+        <span class="brand-glyph" aria-hidden="true">
+          <img src="favicon.svg" alt="" width="36" height="36">
+        </span>
+        <span class="brand-meta">
+          <strong>成绩册 · 个人版</strong>
+          <small>MIT 开源 · 纯单机离线</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#preview">界面预览</a>
+        <a href="#features">核心特性</a>
+        <a href="#deploy">导入与构建</a>
+        <a href="#release">版本与校验</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-ghost" href="https://github.com/pengyuyan29/gradebook-personal" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+        <a class="nav-cta" id="navDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.0/gradebook-personal-1.0.0.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span>下载 APK <em id="navVer">v1.0.0</em></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="top">
+    <section class="hero" id="preview">
+      <div class="hero-copy">
+        <div class="release-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>MIT 开源免费</span>
+          <span class="pill-sep" aria-hidden="true">·</span>
+          <span id="heroVersionTag">v1.0.0 正式版</span>
+          <span class="pill-sep" aria-hidden="true">·</span>
+          <span id="heroDateTag">2026-12-22</span>
+        </div>
+
+        <h1>
+          纯单机、零服务器、<br>
+          把个人成绩册装进口袋。
+        </h1>
+
+        <p class="hero-lead">
+          面向学生个人的独立离线 Jetpack Compose Android 客户端。延续纯无色高透液态玻璃双端视觉，内置新教育、好分数、智学网、七天网络同步中心与 Excel/CSV 全班成绩单离线解析，全部成绩与 69 枚成长成就 100% 留在你自己的手机里。
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn-download" id="heroDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.0/gradebook-personal-1.0.0.apk">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v13m-5-5 5 5 5-5"/>
+                <path d="M5 19h14"/>
+              </svg>
+            </span>
+            <span class="btn-text">
+              <strong>下载 Android 安装包（个人单机版）</strong>
+              <small id="heroDownloadMeta">v1.0.0 (Build 100) · 1.6 MB · 纯单机离线 · 固定签名</small>
+            </span>
+          </a>
+
+          <a class="btn-secondary" href="#deploy">
+            <span>导入指南与源码构建</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+
+          <a class="btn-secondary" href="https://github.com/pengyuyan29/gradebook-personal" target="_blank" rel="noopener noreferrer">
+            <span>GitHub 仓库</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+
+        <dl class="spec-strip">
+          <div>
+            <dt>运行架构</dt>
+            <dd>纯单机 · 无需服务器</dd>
+          </div>
+          <div>
+            <dt>查分与导入</dt>
+            <dd>4 平台 + .xlsx/.csv</dd>
+          </div>
+          <div>
+            <dt>最新版本</dt>
+            <dd id="specVersion">v1.0.0 (100)</dd>
+          </div>
+          <div>
+            <dt>安装包体积</dt>
+            <dd id="specSize">1.6 MB</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- 手机/平板 & 浅色/深色交互预览舞台 -->
+      <div class="stage-wrap" aria-label="客户端界面交互预览">
+        <div class="stage-controls">
+          <div class="seg-group" role="tablist" aria-label="设备形态切换">
+            <button type="button" class="seg-btn is-active" data-device="phone" role="tab" aria-selected="true">手机端</button>
+            <button type="button" class="seg-btn" data-device="pad" role="tab" aria-selected="false">平板 Bento</button>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="预览明暗切换">
+            <button type="button" class="seg-btn is-active" data-theme="light" role="tab" aria-selected="true">浅色</button>
+            <button type="button" class="seg-btn" data-theme="dark" role="tab" aria-selected="false">深色</button>
+          </div>
+        </div>
+
+        <div class="device-stage" id="deviceStage" data-device="phone" data-theme="light">
+          <div class="device-frame">
+            <div class="device-notch" aria-hidden="true"></div>
+            <div class="device-screen">
+              <aside class="mock-rail" aria-hidden="true">
+                <span class="mock-rail-item is-active">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15v-4M13 15V8M18 15v-6"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                </span>
+              </aside>
+
+              <div class="mock-viewport">
+                <div class="mock-topbar">
+                  <span class="mock-glass-pill">已连 4 平台 · 本地存储</span>
+                  <div class="mock-group-tabs" role="tablist" aria-label="预览分数维度">
+                    <button type="button" class="mock-tab is-active" data-group="total">总分</button>
+                    <button type="button" class="mock-tab" data-group="science">理科</button>
+                    <button type="button" class="mock-tab" data-group="arts">文科</button>
+                  </div>
+                </div>
+
+                <div class="mock-bento">
+                  <div class="mock-col-main">
+                    <div class="mock-card mock-hero-card">
+                      <div class="mock-user-row">
+                        <div class="mock-avatar">林</div>
+                        <div class="mock-user-info">
+                          <div class="mock-name-line">
+                            <strong>林同学</strong>
+                            <span class="mini-holo-badge" title="默认佩戴最高价值成就">
+                              <i></i>班级第一
+                            </span>
+                          </div>
+                          <small id="mockExamSub">第二次月考 · 全部九科</small>
+                        </div>
+                        <div class="mock-ring" aria-hidden="true">
+                          <svg viewBox="0 0 56 56">
+                            <circle class="ring-track" cx="28" cy="28" r="22"/>
+                            <circle class="ring-val" id="mockRingCircle" cx="28" cy="28" r="22"/>
+                          </svg>
+                          <span id="mockRingPct">84%</span>
+                        </div>
+                      </div>
+
+                      <div class="mock-kpi-row">
+                        <div>
+                          <span class="mock-kpi-label" id="mockScoreLabel">本场总分</span>
+                          <strong class="mock-kpi-num" id="mockScoreVal">886.5</strong>
+                          <small id="mockScoreFull">/ 1050</small>
+                        </div>
+                        <div>
+                          <span class="mock-kpi-label">班级名次</span>
+                          <strong class="mock-kpi-num" id="mockRankVal">第 3 名</strong>
+                          <small class="mock-delta-up" id="mockDeltaVal">↑ 较上次 +4</small>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mock-card mock-trend-card">
+                      <div class="mock-card-head">
+                        <span>历次得分率走势</span>
+                        <small id="mockTrendTag">连续 3 场上升</small>
+                      </div>
+                      <svg class="mock-spark" viewBox="0 0 240 66" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                        <path id="mockTrendArea" d="M8 50 C 52 46, 78 36, 120 28 C 162 20, 194 22, 232 10 L 232 62 L 8 62 Z" fill="url(#sparkFill)"/>
+                        <path id="mockTrendLine" d="M8 50 C 52 46, 78 36, 120 28 C 162 20, 194 22, 232 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="8" cy="50" r="3" fill="currentColor"/>
+                        <circle cx="120" cy="28" r="3" fill="currentColor"/>
+                        <circle cx="232" cy="10" r="3.6" fill="currentColor"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="mock-col-side">
+                    <div class="mock-card mock-subjects-card">
+                      <div class="mock-card-head">
+                        <span>学科表现</span>
+                        <small>竖线为同场班均</small>
+                      </div>
+                      <div class="mock-subject-list" id="mockSubjectList"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-bottom-pill" aria-hidden="true">
+                <span class="pill-droplet"></span>
+                <i class="is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M9 15v-4M14 15V8M19 15v-6"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="section-head">
+        <span class="eyebrow">PERSONAL STANDALONE · PRIVACY FIRST</span>
+        <h2>专为学生个人打造的离线成绩与成长中枢</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-tile tile-wide">
+          <div class="tile-tag">01 · MULTI-PLATFORM SYNC</div>
+          <h3>四大查分平台统一同步与答题卡原卷缓存</h3>
+          <p>
+            内置 <strong>新教育、好分数、智学网、七天网络</strong> 四大查分平台入口，凭证使用 AndroidKeyStore AES-GCM 硬件级加密保存，多平台按来源隔离共存互不覆盖，并可缓存单科小题得分与高清批阅扫描图。
+          </p>
+          <div class="glass-demo-row" aria-hidden="true">
+            <span class="glass-chip">新教育 账密/短信/扫码</span>
+            <span class="glass-chip">好分数 账密/网页/Cookie</span>
+            <span class="glass-chip">智学网 官方网页 + XToken</span>
+            <span class="glass-chip">七天网络 账密/网页/Ticket</span>
+          </div>
+        </article>
+
+        <article class="bento-tile">
+          <div class="tile-tag">02 · CLASS SHEET IMPORT</div>
+          <h3>全班 Excel / CSV 成绩单一键离线解析</h3>
+          <p>
+            直接导入老师发的 <code>.xlsx</code>、GBK/UTF-8 <code>.csv/.tsv</code> 或粘贴群表格，自动跳过标题与汇总行，按同分同名次 (1,2,2,4) 算出各科与总分班均、年均与排名并提取你的个人记录。
+          </p>
+          <div class="pastel-bars" aria-hidden="true">
+            <span style="--c:#5B8FF9;--w:88%"></span>
+            <span style="--c:#5AD8A6;--w:94%"></span>
+            <span style="--c:#9B86F7;--w:82%"></span>
+            <span style="--c:#F6A95F;--w:86%"></span>
+            <span style="--c:#EC79A6;--w:78%"></span>
+            <span style="--c:#56C2D6;--w:91%"></span>
+          </div>
+        </article>
+
+        <article class="bento-tile tile-dark">
+          <div class="tile-tag">03 · RECAP &amp; 69 ACHIEVEMENTS</div>
+          <h3>离线回顾书架与 69 枚炫彩成长成就</h3>
+          <p>
+            无需等待学校后台开放，所有考试回顾与学年回顾全量离线可用，支持成长杂志、星空旅程与校园手账三种主题，并自动追踪 69 枚常驻与限时连冠成就徽章。
+          </p>
+          <div class="badge-showcase">
+            <span class="holo-pill tier-mythic"><i></i>神话 · 满分传奇</span>
+            <span class="holo-pill tier-legend"><i></i>传说 · 班级第一</span>
+            <span class="holo-pill tier-epic"><i></i>史诗 · 稳如泰山</span>
+            <span class="holo-pill tier-rare"><i></i>稀有 · 节节高升</span>
+          </div>
+        </article>
+
+        <article class="bento-tile tile-wide">
+          <div class="tile-tag">04 · LOCAL BACKUP &amp; IN-APP UPDATE</div>
+          <h3>数据 100% 本地自控，应用内一键校验升级</h3>
+          <p>
+            支持原子写盘与滚动 <code>.bak</code> 容灾、随时导出/恢复完整 JSON 备份（合并或替换），并接入本仓库 GitHub Releases 应用内自动更新与 SHA-256 完整性校验，后续所有正式版沿用同一固定签名无缝覆盖升级。
+          </p>
+          <div class="sync-steps" aria-hidden="true">
+            <div><strong>独立包名</strong><span>可与班级版共存安装</span></div>
+            <div><strong>本地备份</strong><span>JSON 一键导出与迁移</span></div>
+            <div><strong>固定签名</strong><span>应用内 SHA-256 校验升级</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="deploy-section" id="deploy">
+      <div class="section-head">
+        <span class="eyebrow">IMPORT &amp; SELF-BUILD</span>
+        <h2>常见导入格式与开源自行构建指南</h2>
+      </div>
+
+      <div class="deploy-shell">
+        <div class="deploy-toolbar">
+          <div class="seg-group" role="tablist" aria-label="场景切换">
+            <button type="button" class="seg-btn is-active" data-scene="import" role="tab" aria-selected="true">成绩单导入格式</button>
+            <button type="button" class="seg-btn" data-scene="build" role="tab" aria-selected="false">源码本地构建与发版</button>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="类型切换">
+            <button type="button" class="seg-btn is-active" data-os="class_sheet" role="tab" aria-selected="true">全班成绩单</button>
+            <button type="button" class="seg-btn" data-os="history_sheet" role="tab" aria-selected="false">个人历次表</button>
+            <button type="button" class="seg-btn" data-os="powershell" role="tab" aria-selected="false">Windows 构建</button>
+          </div>
+        </div>
+
+        <div class="deploy-card">
+          <div class="deploy-card-head">
+            <div>
+              <span class="deploy-badge" id="deployBadge">全班/年级成绩单</span>
+              <h3 id="deployTitle">支持 Excel (.xlsx) / CSV / TSV 或直接复制粘贴</h3>
+            </div>
+            <button type="button" class="copy-btn" id="copyDeployBtn">复制示例</button>
+          </div>
+          <p class="deploy-desc" id="deployDesc"></p>
+          <pre class="code-block"><code id="deployCode"></code></pre>
+          <ul class="deploy-tips" id="deployTips"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="release-section" id="release">
+      <div class="release-grid">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <span class="eyebrow">LATEST RELEASE</span>
+            <h3><span id="changelogVersion">v1.0.0</span> 更新日志</h3>
+          </div>
+          <ul class="changelog-list" id="changelogList">
+            <li>首发独立学生个人单机版（包名 cn.gradebook.personal，可与班级版共存安装），无需任何自建服务器</li>
+            <li>接入新教育（账密/短信/扫码）、好分数（账密/官方网页/Cookie）、智学网（官方网页/Cookie + XToken 协议）、七天网络（账密/网页/Ticket）四大查分平台与小题答题卡原图缩放</li>
+            <li>新增零依赖成绩单导入引擎：支持 Excel (.xlsx)、UTF-8/GBK CSV/TSV 与剪贴板直接粘贴，导入全班或年级成绩单自动算班均、年均与同分同名次排名，亦支持批量导入个人历次成绩表</li>
+            <li>内置高透液态玻璃手机悬浮胶囊 / 平板双栏 Bento 界面、文理科趋势分析、学科热力图、三主题考试/学年回顾书架与 69 枚离线成长成就徽章</li>
+            <li>接入 GitHub Release 应用内自动检测更新、SHA-256 完整性校验与系统安装器一键升级</li>
+          </ul>
+          <div class="checksum-box">
+            <div class="checksum-meta">
+              <span>安装包校验 (SHA-256)</span>
+              <code id="sha256Text">7D88E77198659214E71B87D568F98148ACE2B7A2841E612DB3AA89643124EB31</code>
+            </div>
+            <button type="button" class="copy-btn" id="copyShaBtn">复制校验码</button>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head">
+            <span class="eyebrow">GET STARTED</span>
+            <h3>三步开始你的个人成绩册</h3>
+          </div>
+          <ol class="install-steps">
+            <li>
+              <span class="step-num">01</span>
+              <div>
+                <strong>下载并安装 Android 安装包</strong>
+                <p>从上方直接下载 <code id="installFileName">gradebook-personal-1.0.0.apk</code>，支持 Android 8.0 及以上手机与平板。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">02</span>
+              <div>
+                <strong>导入你的成绩数据</strong>
+                <p>可一键同步新教育 / 好分数 / 智学网 / 七天网络，或导入老师发的全班 Excel/CSV 成绩单，亦可纯离线手动录入。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">03</span>
+              <div>
+                <strong>MIT 开源与班级版联动</strong>
+                <p>源码完全开放，欢迎访问 <a class="inline-link" href="https://github.com/pengyuyan29/gradebook-personal" target="_blank" rel="noopener noreferrer">个人版仓库</a> 或班级服务端版 <a class="inline-link" href="https://github.com/pengyuyan29/grade-manager" target="_blank" rel="noopener noreferrer">grade-manager</a>。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-inner">
+      <p>成绩册 · 个人版（独立单机 Android 客户端） · 基于 MIT License 开源</p>
+      <div class="footer-links">
+        <a href="https://github.com/pengyuyan29/gradebook-personal" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <a href="https://github.com/pengyuyan29/gradebook-personal/releases" target="_blank" rel="noopener noreferrer">历史版本</a>
+        <a href="https://github.com/pengyuyan29/gradebook-personal/blob/main/README.md" target="_blank" rel="noopener noreferrer">使用说明</a>
+        <a href="https://github.com/pengyuyan29/gradebook-personal/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 协议</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="pageToast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

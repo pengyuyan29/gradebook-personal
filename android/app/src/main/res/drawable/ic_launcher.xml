@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 极简圆角超椭圆底壳（供应用内登录页与旧版系统使用，与网页端 favicon.svg 1:1 同源） -->
+    <path android:pathData="M27,4H81C93.7,4 104,14.3 104,27V81C104,93.7 93.7,104 81,104H27C14.3,104 4,93.7 4,81V27C4,14.3 14.3,4 27,4Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="18"
+                android:startY="6"
+                android:endX="92"
+                android:endY="104"
+                android:type="linear">
+                <item android:color="#27426B" android:offset="0.0" />
+                <item android:color="#192B47" android:offset="0.54" />
+                <item android:color="#101B2E" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M27,4.9H81C93.2,4.9 103.1,14.8 103.1,27V81C103.1,93.2 93.2,103.1 81,103.1H27C14.8,103.1 4.9,93.2 4.9,81V27C4.9,14.8 14.8,4.9 27,4.9Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#2AFFFFFF" />
+    <!-- 瑞士 2:3:4 极简三阶跃升柱 -->
+    <path
+        android:fillColor="#6EFFFFFF"
+        android:pathData="M34.5,54A6.5,6.5 0 0,1 41,60.5V73.5A6.5,6.5 0 0,1 28,73.5V60.5A6.5,6.5 0 0,1 34.5,54Z" />
+    <path
+        android:fillColor="#BAFFFFFF"
+        android:pathData="M54,41A6.5,6.5 0 0,1 60.5,47.5V73.5A6.5,6.5 0 0,1 47.5,73.5V47.5A6.5,6.5 0 0,1 54,41Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M73.5,28A6.5,6.5 0 0,1 80,34.5V73.5A6.5,6.5 0 0,1 67,73.5V34.5A6.5,6.5 0 0,1 73.5,28Z" />
+</vector>

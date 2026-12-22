@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 瑞士 2:3:4 比例极简三阶跃升柱（居中于 108dp 安全区内：32..76） -->
+    <path
+        android:fillColor="#6EFFFFFF"
+        android:pathData="M37.5,54A5.5,5.5 0 0,1 43,59.5V70.5A5.5,5.5 0 0,1 32,70.5V59.5A5.5,5.5 0 0,1 37.5,54Z" />
+    <path
+        android:fillColor="#BAFFFFFF"
+        android:pathData="M54,43A5.5,5.5 0 0,1 59.5,48.5V70.5A5.5,5.5 0 0,1 48.5,70.5V48.5A5.5,5.5 0 0,1 54,43Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M70.5,32A5.5,5.5 0 0,1 76,37.5V70.5A5.5,5.5 0 0,1 65,70.5V37.5A5.5,5.5 0 0,1 70.5,32Z" />
+</vector>

@@ -1,0 +1,13 @@
+/* This site uses MiSans © Xiaomi. See the accompanying MiSans-LICENSE.pdf.
+   https://hyperos.mi.com/font/ */
+@font-face {
+  font-family: "MiSans";
+  src: url("MiSans-VF.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 150 700;
+  font-display: swap;
+}
+
+:root {
+  --font: "MiSans", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+}

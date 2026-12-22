@@ -1,0 +1,28 @@
+{
+    "platform":  "android",
+    "appName":  "成绩册·个人版",
+    "versionName":  "1.0.0",
+    "versionCode":  100,
+    "minSupportedCode":  1,
+    "forceUpdate":  false,
+    "releasedAt":  "2026-12-22",
+    "fileName":  "gradebook-personal-1.0.0.apk",
+    "downloadUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.0/gradebook-personal-1.0.0.apk",
+    "githubReleaseUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/tag/v1.0.0",
+    "sha256":  "7D88E77198659214E71B87D568F98148ACE2B7A2841E612DB3AA89643124EB31",
+    "sizeBytes":  1708769,
+    "minAndroid":  "Android 8.0+",
+    "highlights":  [
+                       "纯单机离线架构，数据 100% 留在手机本地，支持 JSON 完整备份恢复",
+                       "接入新教育、好分数、智学网、七天网络四大查分平台统一同步中心与答题卡浏览",
+                       "支持导入 Excel (.xlsx) / CSV / TSV 及粘贴全班成绩单，自动精准计算班均、年均与同分同名次排名",
+                       "完整复用高透液态玻璃手机/平板双端 UI、文理科趋势热力图、考试/学年回顾与 69 项离线成长成就"
+                   ],
+    "changelog":  [
+                      "首发独立学生个人单机版（包名 cn.gradebook.personal，可与班级版共存安装），无需任何自建服务器",
+                      "接入新教育（账密/短信/扫码）、好分数（账密/官方网页/Cookie）、智学网（官方网页/Cookie + XToken 协议）、七天网络（账密/网页/Ticket）四大查分平台与小题答题卡原图缩放",
+                      "新增零依赖成绩单导入引擎：支持 Excel (.xlsx)、UTF-8/GBK CSV/TSV 与剪贴板直接粘贴，导入全班或年级成绩单自动算班均、年均与同分同名次排名，亦支持批量导入个人历次成绩表",
+                      "内置高透液态玻璃手机悬浮胶囊 / 平板双栏 Bento 界面、文理科趋势分析、学科热力图、三主题考试/学年回顾书架与 69 枚离线成长成就徽章",
+                      "接入 GitHub Release 应用内自动检测更新、SHA-256 完整性校验与系统安装器一键升级"
+                  ]
+}

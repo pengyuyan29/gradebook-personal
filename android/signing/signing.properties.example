@@ -1,0 +1,8 @@
+# 复制本文件为 signing.properties 并填入正式发布密钥库信息（signing.properties 已被 .gitignore 忽略，严禁提交到公开仓库）
+# 也可在 CI/CD 中通过环境变量注入：
+#   GRADEBOOK_PERSONAL_KEYSTORE_PATH / GRADEBOOK_PERSONAL_KEYSTORE_PASSWORD
+#   GRADEBOOK_PERSONAL_KEY_ALIAS / GRADEBOOK_PERSONAL_KEY_PASSWORD
+storeFile=signing/gradebook-personal-release.jks
+storePassword=REPLACE_WITH_YOUR_STORE_PASSWORD
+keyAlias=gradebook-personal-release
+keyPassword=REPLACE_WITH_YOUR_KEY_PASSWORD

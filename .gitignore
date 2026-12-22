@@ -1,0 +1,30 @@
+# 敏感签名凭据与本机环境（严禁提交到公开仓库）
+.env
+.env.android.local
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+android/signing/signing.properties
+
+# 本地构建产物与临时缓存
+.tools/
+dist/
+node_modules/
+*.log
+*.pid
+*.bak
+
+# Android 构建与 IDE 文件
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+android/*.iml
+
+# 系统文件
+.DS_Store
+Thumbs.db
