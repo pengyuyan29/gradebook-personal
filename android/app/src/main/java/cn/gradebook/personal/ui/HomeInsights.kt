@@ -60,7 +60,8 @@ internal fun ExamPicker(
                     text = {
                         Column {
                             Text(item.name, fontWeight = if (exam.id == item.id) FontWeight.Bold else FontWeight.Normal)
-                            val subtitle = listOf(item.term, item.date).filter(String::isNotBlank).joinToString(" · ")
+                            val kindTag = if (item.isFullExam()) "全考·${item.subjects.size}科" else "小测·${item.subjects.size}科"
+                            val subtitle = listOf(kindTag, item.term, item.date).filter(String::isNotBlank).joinToString(" · ")
                             if (subtitle.isNotEmpty()) Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     },

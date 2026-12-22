@@ -8,6 +8,7 @@ import kotlin.math.round
 
 val ARTS_SUBJECT_KEYS = listOf("yw", "sx", "yy", "zz", "ls", "dl")
 val SCIENCE_SUBJECT_KEYS = listOf("yw", "sx", "yy", "wl", "hx", "sw")
+const val FULL_EXAM_MIN_SUBJECTS = 6
 
 fun scoreGroupLabel(key: String): String = when (key) {
     "arts" -> "文科"
@@ -32,6 +33,9 @@ data class SchoolClass(val id: Int, val name: String, val school: String, val gr
 data class Subject(val key: String, val name: String, val full: Double)
 
 data class Exam(val id: Int, val name: String, val short: String, val date: String, val term: String, val subjects: List<Subject>, val full: Double) {
+    /** 至少 6 科视为「全考」（含九科全考、理科六科/不考政史地、文科六科/不考物化生、3+1+2 六科等），用于横向对比。 */
+    fun isFullExam(): Boolean = subjects.size >= FULL_EXAM_MIN_SUBJECTS
+
     fun groupSubjectKeys(groupKey: String): List<String> = when (groupKey) {
         "arts" -> ARTS_SUBJECT_KEYS
         "science" -> SCIENCE_SUBJECT_KEYS
@@ -150,6 +154,13 @@ data class Dataset(
     }
 
     fun hasAnyArtsOrScience(): Boolean = exams.any { it.hasGroup("arts") || it.hasGroup("science") }
+
+    /** 仅包含「全考（≥6 科）」的横向对比考试列表；若尚未录入任何全考，则回退全部考试避免页面空白。 */
+    fun fullExams(): List<Exam> = exams.filter { it.isFullExam() }
+
+    fun horizontalCompareExams(): List<Exam> = fullExams().ifEmpty { exams }
+
+    fun nonFullExamCount(): Int = exams.count { !it.isFullExam() }
 
     fun subjectAverage(exam: Exam, subject: Subject, studentId: Int? = null): Double? {
         val rows = students.filter { studentId == null || it.id == studentId }.mapNotNull { it.records[exam.id]?.subs?.get(subject.key)?.value }

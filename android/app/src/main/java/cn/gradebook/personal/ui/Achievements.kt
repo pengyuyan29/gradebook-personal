@@ -138,8 +138,9 @@ fun levelColorsOf(key: String): Pair<Color, Color> = when (key) {
 }
 
 /**
- * 佩戴在名字后边的炫光动态成就徽章：
- * - 实时流光扫光 + 炫彩旋转流光边框 + 呼吸光晕 + 稀有度微星芒粒子
+ * 佩戴在名字后方的精致「闪光小徽章」（纯图标纹章，不显示汉字）：
+ * - 按稀有度雕刻微型几何纹章（神话十芒星 / 传说八芒星 / 史诗紫晶盾 / 稀有冰晶六角 / 普通钛银章）
+ * - 实时斜向全息扫光 + 外环柔和呼吸光晕 + 边角微星芒闪烁
  */
 @Composable
 fun EquippedAchievementBadge(
@@ -151,84 +152,108 @@ fun EquippedAchievementBadge(
     val fx = remember(item.rarity) { rarityFxOf(item.rarity) }
     val dark = LocalAppearance.current.dark
     val reducedMotion = LocalAppearance.current.reduceMotion
+    val badgeSize = if (compact) 25.dp else 30.dp
+    val glyphSize = if (compact) 11.5.dp else 13.5.dp
 
-    val infinite = rememberInfiniteTransition(label = "佩戴徽章流光")
+    val infinite = rememberInfiniteTransition(label = "闪光小徽章")
     val shimmer by infinite.animateFloat(
-        initialValue = -0.6f,
-        targetValue = 1.6f,
+        initialValue = -0.9f,
+        targetValue = 1.9f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (item.rarityOrder >= 3) 2100 else 3000, easing = LinearEasing),
+            animation = tween(durationMillis = if (item.rarityOrder >= 3) 2000 else 2800, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "斜向扫光",
+        label = "微徽章全息扫光",
     )
     val pulse by infinite.animateFloat(
-        initialValue = 0.72f,
-        targetValue = 1f,
+        initialValue = 0.65f,
+        targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "星芒呼吸",
+        label = "微徽章星芒呼吸",
     )
-    val phase = if (reducedMotion) 0.4f else shimmer
+    val phase = if (reducedMotion) 0.35f else shimmer
     val glowAlpha = if (reducedMotion) 0.85f else pulse
+    val glyphTint = if (item.rarity == "legend") Color(0xFFFFFBEB) else fx.textOnBadge
 
-    val bgBrush = Brush.linearGradient(if (dark) fx.surfaceDark else fx.surfaceLight)
-    val borderBrush = Brush.linearGradient(
-        colors = fx.borderSweep,
-        start = Offset(phase * 180f, 0f),
-        end = Offset(phase * 180f + 160f, 80f),
-    )
-
-    Row(
+    Box(
         modifier = modifier
-            .shadow(
-                elevation = if (item.rarityOrder >= 3) 10.dp else 6.dp,
-                shape = DesignShape.Pill,
-                ambientColor = fx.glow.copy(alpha = 0.62f * glowAlpha),
-                spotColor = fx.glow.copy(alpha = 0.75f * glowAlpha),
-            )
-            .clip(DesignShape.Pill)
-            .background(bgBrush, DesignShape.Pill)
-            .drawWithContent {
-                drawContent()
-                // 高速斜向全息扫光带
-                val w = size.width
-                val h = size.height
-                val bandX = phase * w
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color.Transparent, fx.highlight.copy(alpha = if (item.rarityOrder >= 3) 0.62f else 0.38f), Color.Transparent),
-                        start = Offset(bandX - h * 0.9f, 0f),
-                        end = Offset(bandX + h * 0.9f, h),
-                    ),
-                )
-                // 神话 / 传说微星芒闪烁点
-                if (item.rarityOrder >= 3) {
-                    val starAlpha = (0.45f + 0.55f * glowAlpha).coerceIn(0f, 1f)
-                    drawSparkleStar(Offset(w * 0.14f, h * 0.24f), 3.2.dp.toPx(), fx.highlight.copy(alpha = starAlpha))
-                    drawSparkleStar(Offset(w * 0.90f, h * 0.74f), 2.8.dp.toPx(), fx.highlight.copy(alpha = 1.2f - starAlpha * 0.6f))
-                }
-            }
-            .border(if (item.rarityOrder >= 3) 1.35.dp else 1.dp, borderBrush, DesignShape.Pill)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(
-                horizontal = if (compact) 8.dp else 10.dp,
-                vertical = if (compact) 3.dp else 4.dp,
+            .size(badgeSize)
+            .semantics { contentDescription = "佩戴徽章：${item.name}" }
+            .then(
+                if (onClick != null) Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onClick,
+                ) else Modifier
             ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        AchievementGlyphIcon(item.id, fx.textOnBadge, if (compact) 13.dp else 15.dp)
-        Text(
-            text = item.name,
-            color = fx.textOnBadge,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.2.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val r = minOf(size.width, size.height) * 0.48f
+
+            // 1. 呼吸微光晕
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        fx.glow.copy(alpha = (if (item.rarityOrder >= 3) 0.52f else 0.34f) * glowAlpha),
+                        Color.Transparent,
+                    ),
+                    center = c,
+                    radius = r * 1.18f,
+                ),
+                radius = r * 1.18f,
+                center = c,
+            )
+
+            // 2. 微型稀有度几何纹章 + 斜向全息扫光
+            val fillBrush = Brush.linearGradient(
+                colors = if (dark) fx.surfaceDark else fx.surfaceLight,
+                start = Offset(c.x - r, c.y - r),
+                end = Offset(c.x + r, c.y + r),
+            )
+            drawCrestShape(
+                rarity = item.rarity,
+                center = c,
+                radius = r * 0.84f,
+                fill = fillBrush,
+                stroke = fx.highlight.copy(alpha = 0.94f),
+                strokeWidth = 1.15.dp.toPx(),
+                sheenPhase = phase,
+                sheenColor = fx.highlight.copy(alpha = if (item.rarityOrder >= 3) 0.72f else 0.48f),
+            )
+
+            // 3. 顶部镜面高光点
+            drawCircle(
+                brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.Transparent)),
+                radius = r * 0.44f,
+                center = Offset(c.x, c.y - r * 0.20f),
+            )
+
+            // 4. 边角闪光微星芒（高稀有度双星芒交替闪烁，普通/稀有单星芒轻闪）
+            val starA = (0.35f + 0.65f * glowAlpha).coerceIn(0f, 1f)
+            drawSparkleStar(
+                center = Offset(size.width * 0.84f, size.height * 0.18f),
+                radius = (if (compact) 3.1f else 3.7f).dp.toPx(),
+                color = fx.highlight.copy(alpha = starA),
+            )
+            if (item.rarityOrder >= 2) {
+                val starB = (1.15f - 0.65f * glowAlpha).coerceIn(0.2f, 1f)
+                drawSparkleStar(
+                    center = Offset(size.width * 0.15f, size.height * 0.82f),
+                    radius = (if (compact) 2.2f else 2.7f).dp.toPx(),
+                    color = fx.highlight.copy(alpha = starB),
+                )
+            }
+        }
+        AchievementGlyphIcon(
+            achievementId = item.id,
+            tint = glyphTint,
+            size = glyphSize,
         )
     }
 }
@@ -697,9 +722,17 @@ fun AchievementEntryCard(
             Icon(Icons.Rounded.ChevronRight, null, Modifier.size(20.dp), tint = fx.primary)
         }
         if (equipped != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("当前佩戴", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 EquippedAchievementBadge(equipped, compact = true)
+                Text(
+                    text = equipped.name,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Spacer(Modifier.weight(1f))
                 Text("+${equipped.points} 分", style = TabularStyle, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = fx.primary)
             }
@@ -790,7 +823,7 @@ fun AchievementHallOverlay(
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
-                        text = if (canEquip) "点击任意已解锁勋章即可佩戴在名字后方，默认佩戴价值最高勋章" else "同步服务端实时成就档案",
+                        text = if (canEquip) "点击任意正方形勋章查看详情并佩戴，名字旁展示闪光微徽章" else "本地离线成就档案",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -856,75 +889,50 @@ private fun StudentAchievementHallBody(
     val reducedMotion = LocalAppearance.current.reduceMotion
     val fx = remember(equipped?.rarity) { rarityFxOf(equipped?.rarity ?: "legend") }
     val (lvStart, lvEnd) = levelColorsOf(archive.level.key)
+    var inspectingItem by remember { mutableStateOf<AchievementItem?>(null) }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // 炫彩佩戴主舞台
+        // 紧凑炫彩佩戴主舞台（预览「名字 + 闪光小徽章」与段位进度）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(12.dp, DesignShape.Card, ambientColor = fx.glow.copy(alpha = 0.36f), spotColor = fx.glow.copy(alpha = 0.44f))
+                .shadow(10.dp, DesignShape.Card, ambientColor = fx.glow.copy(alpha = 0.30f), spotColor = fx.glow.copy(alpha = 0.38f))
                 .clip(DesignShape.Card)
                 .background(
                     Brush.linearGradient(
-                        if (dark) listOf(Color(0xFF1D1E26), fx.primary.copy(alpha = 0.26f), Color(0xFF1A1B22))
-                        else listOf(Color.White, fx.secondary.copy(alpha = 0.16f), Color(0xFFFDFDFF)),
+                        if (dark) listOf(Color(0xFF1D1E26), fx.primary.copy(alpha = 0.24f), Color(0xFF1A1B22))
+                        else listOf(Color.White, fx.secondary.copy(alpha = 0.14f), Color(0xFFFDFDFF)),
                     ),
                     DesignShape.Card,
                 )
-                .border(1.2.dp, Brush.linearGradient(fx.borderSweep), DesignShape.Card)
-                .padding(16.dp),
+                .border(1.1.dp, Brush.linearGradient(fx.borderSweep), DesignShape.Card)
+                .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AchievementShowcaseCrest(
                 rarity = equipped?.rarity ?: "common",
                 unlocked = equipped != null,
-                size = 86.dp,
+                size = 64.dp,
                 achievementId = equipped?.id.orEmpty(),
                 expired = equipped?.status == "expired",
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = archive.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (equipped != null) {
                         EquippedAchievementBadge(equipped, compact = false)
                     }
-                }
-                if (equipped != null) {
-                    Text(
-                        text = "${equipped.rarityLabel} · +${equipped.points} 分 · ${equipped.desc}",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                    )
-                }
-                // 段位与积分进度条
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = archive.level.label,
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .clip(DesignShape.Pill)
-                            .background(Brush.horizontalGradient(listOf(lvStart, lvEnd)), DesignShape.Pill)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
-                    Text(
-                        text = "${archive.points} 分 · 已解锁 ${archive.unlocked}/${archive.total}",
-                        style = TabularStyle,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = NumberAccent,
-                    )
                     Spacer(Modifier.weight(1f))
                     if (canEquip && hasManualChoice) {
                         Text(
-                            text = "恢复默认最高",
+                            text = "默认最高",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = fx.primary,
@@ -932,14 +940,43 @@ private fun StudentAchievementHallBody(
                                 .clip(DesignShape.Pill)
                                 .background(fx.primary.copy(alpha = 0.12f), DesignShape.Pill)
                                 .clickable { onEquip(null) }
-                                .padding(horizontal = 9.dp, vertical = 3.dp),
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
+                }
+                if (equipped != null) {
+                    Text(
+                        text = "${equipped.name} · ${equipped.rarityLabel} +${equipped.points} 分",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = archive.level.label,
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(DesignShape.Pill)
+                            .background(Brush.horizontalGradient(listOf(lvStart, lvEnd)), DesignShape.Pill)
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                    )
+                    Text(
+                        text = "${archive.points} 分 · ${archive.unlocked}/${archive.total}",
+                        style = TabularStyle,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NumberAccent,
+                    )
                 }
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
+                        .height(5.dp)
                         .clip(DesignShape.Pill)
                         .background(if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.07f)),
                 ) {
@@ -961,7 +998,7 @@ private fun StudentAchievementHallBody(
             }
         }
 
-        // 勋章多列网格
+        // 精致正方形多列勋章方阵（手机端 3 列，平板 5~6 列）
         val filtered = remember(archive.items, selectedCategory) {
             archive.items.filter { item ->
                 when (selectedCategory) {
@@ -978,32 +1015,46 @@ private fun StudentAchievementHallBody(
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 158.dp),
+            columns = GridCells.Adaptive(minSize = 96.dp),
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(bottom = 8.dp),
         ) {
             items(filtered, key = { it.id }) { item ->
                 AchievementWallCard(
                     item = item,
                     isEquipped = equipped?.id == item.id,
-                    canEquip = canEquip && item.unlocked,
-                    onEquipClick = {
-                        if (!reducedMotion) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onEquip(item.id)
+                    onInspectClick = {
+                        if (!reducedMotion) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        inspectingItem = item
                     },
                 )
             }
         }
     }
+
+    inspectingItem?.let { target ->
+        AchievementDetailDialog(
+            item = target,
+            isEquipped = equipped?.id == target.id,
+            canEquip = canEquip && target.unlocked,
+            onEquip = {
+                if (!reducedMotion) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onEquip(target.id)
+                inspectingItem = null
+            },
+            onDismiss = { inspectingItem = null },
+        )
+    }
 }
 
+/** 精致正方形勋章方格：高密度展示纹章本体与核心状态，点击弹出大勋章详情卡。 */
 @Composable
 private fun AchievementWallCard(
     item: AchievementItem,
     isEquipped: Boolean,
-    canEquip: Boolean,
-    onEquipClick: () -> Unit,
+    onInspectClick: () -> Unit,
 ) {
     val fx = remember(item.rarity) { rarityFxOf(item.rarity) }
     val dark = LocalAppearance.current.dark
@@ -1011,126 +1062,270 @@ private fun AchievementWallCard(
     val pressed by interaction.collectIsPressedAsState()
     val reduced = LocalAppearance.current.reduceMotion
     val scale by animateFloatAsState(
-        targetValue = if (pressed && canEquip && !reduced) 0.96f else 1f,
-        animationSpec = if (reduced) snap() else spring(dampingRatio = 0.8f, stiffness = 700f),
-        label = "勋章卡点击缩放",
+        targetValue = if (pressed && !reduced) 0.94f else 1f,
+        animationSpec = if (reduced) snap() else spring(dampingRatio = 0.78f, stiffness = 750f),
+        label = "正方形勋章缩放",
     )
 
+    val tileShape = RoundedCornerShape(18.dp)
     val cardBg = when {
-        !item.unlocked && dark -> Brush.verticalGradient(listOf(Color(0xFF1F2026), Color(0xFF1B1C21)))
-        !item.unlocked -> Brush.verticalGradient(listOf(Color(0xFFF6F6F9), Color(0xFFF0F1F5)))
-        dark -> Brush.linearGradient(listOf(Color(0xFF252630), fx.primary.copy(alpha = if (isEquipped) 0.30f else 0.16f)))
-        else -> Brush.linearGradient(listOf(Color.White, fx.secondary.copy(alpha = if (isEquipped) 0.20f else 0.10f)))
+        !item.unlocked && dark -> Brush.verticalGradient(listOf(Color(0xFF1F2026), Color(0xFF191A20)))
+        !item.unlocked -> Brush.verticalGradient(listOf(Color(0xFFF7F7FA), Color(0xFFEEEEF3)))
+        dark -> Brush.radialGradient(
+            colors = listOf(
+                fx.primary.copy(alpha = if (isEquipped) 0.34f else 0.18f),
+                Color(0xFF22232C),
+            ),
+        )
+        else -> Brush.radialGradient(
+            colors = listOf(
+                fx.secondary.copy(alpha = if (isEquipped) 0.24f else 0.12f),
+                Color.White,
+            ),
+        )
     }
     val borderBrush = when {
         isEquipped -> Brush.linearGradient(fx.borderSweep)
-        item.unlocked -> Brush.linearGradient(listOf(fx.highlight.copy(alpha = 0.72f), fx.primary.copy(alpha = 0.34f)))
-        else -> Brush.linearGradient(listOf(Color.Gray.copy(alpha = 0.16f), Color.Gray.copy(alpha = 0.08f)))
+        item.unlocked -> Brush.linearGradient(listOf(fx.highlight.copy(alpha = 0.78f), fx.primary.copy(alpha = 0.36f)))
+        else -> Brush.linearGradient(listOf(Color.Gray.copy(alpha = if (dark) 0.20f else 0.14f), Color.Gray.copy(alpha = 0.06f)))
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .aspectRatio(1f)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .then(
                 if (item.unlocked) Modifier.shadow(
-                    elevation = if (isEquipped) 10.dp else 4.dp,
-                    shape = RoundedCornerShape(20.dp),
-                    ambientColor = fx.glow.copy(alpha = if (isEquipped) 0.45f else 0.18f),
-                    spotColor = fx.glow.copy(alpha = if (isEquipped) 0.55f else 0.24f),
+                    elevation = if (isEquipped) 9.dp else 3.dp,
+                    shape = tileShape,
+                    ambientColor = fx.glow.copy(alpha = if (isEquipped) 0.48f else 0.18f),
+                    spotColor = fx.glow.copy(alpha = if (isEquipped) 0.56f else 0.22f),
                 ) else Modifier
             )
-            .clip(RoundedCornerShape(20.dp))
-            .background(cardBg, RoundedCornerShape(20.dp))
-            .border(if (isEquipped) 1.6.dp else 0.9.dp, borderBrush, RoundedCornerShape(20.dp))
-            .then(if (canEquip) Modifier.clickable(interactionSource = interaction, indication = null, onClick = onEquipClick) else Modifier)
-            .padding(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .clip(tileShape)
+            .background(cardBg, tileShape)
+            .border(if (isEquipped) 1.5.dp else 0.85.dp, borderBrush, tileShape)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onInspectClick)
+            .semantics { contentDescription = "${item.name}，${item.rarityLabel}，${if (item.unlocked) "已解锁" else "未解锁"}" }
+            .padding(horizontal = 6.dp, vertical = 7.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = item.rarityLabel,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (item.unlocked) fx.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        // 左上角：稀有度微晶点 / 未解锁小锁
+        if (item.unlocked) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(2.dp)
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(fx.primary),
             )
-            Text(
-                text = "+${item.points}",
-                style = TabularStyle,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (item.unlocked) fx.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.Lock,
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopStart).padding(1.dp).size(11.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
             )
         }
 
-        AchievementShowcaseCrest(
-            rarity = item.rarity,
-            unlocked = item.unlocked,
-            size = 70.dp,
-            achievementId = item.id,
-            expired = item.status == "expired",
-        )
-
-        Text(
-            text = item.name,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (item.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = item.desc,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            minLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        if (item.unlocked) {
-            val tagText = when {
-                isEquipped -> "佩戴中"
-                canEquip -> "点击佩戴"
-                item.status == "expired" -> "曾达成"
-                item.hold > 0 -> "连持 ${item.hold} 场"
-                else -> "已解锁"
+        // 右上角：佩戴中勾标 / 限时连持倍数 / 进度百分比
+        when {
+            isEquipped -> {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(if (dark) fx.surfaceDark else fx.surfaceLight), CircleShape)
+                        .border(0.8.dp, fx.highlight.copy(alpha = 0.9f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Check, null, Modifier.size(10.dp), tint = fx.textOnBadge)
+                }
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(DesignShape.Pill)
-                    .background(
-                        if (isEquipped) Brush.horizontalGradient(if (dark) fx.surfaceDark else fx.surfaceLight)
-                        else Brush.horizontalGradient(listOf(fx.primary.copy(alpha = 0.14f), fx.secondary.copy(alpha = 0.14f))),
-                        DesignShape.Pill,
-                    )
-                    .padding(vertical = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+            item.unlocked && item.hold >= 2 -> {
                 Text(
-                    text = tagText,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isEquipped) fx.textOnBadge else fx.primary,
+                    text = "×${item.hold}",
+                    style = TabularStyle,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = fx.primary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .clip(DesignShape.Pill)
+                        .background(fx.primary.copy(alpha = 0.14f), DesignShape.Pill)
+                        .padding(horizontal = 4.dp, vertical = 0.5.dp),
                 )
             }
-        } else {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ProgressBar(item.progress.toDouble(), fx.primary.copy(alpha = 0.65f))
+            !item.unlocked && item.progress > 0 -> {
                 Text(
-                    text = "进度 ${item.progress}%",
+                    text = "${item.progress}%",
                     style = TabularStyle,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+            }
+        }
+
+        // 中央勋章本体 + 底部精简标题
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Spacer(Modifier.height(2.dp))
+            AchievementShowcaseCrest(
+                rarity = item.rarity,
+                unlocked = item.unlocked,
+                size = 54.dp,
+                achievementId = item.id,
+                expired = item.status == "expired",
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = item.name,
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
+                fontWeight = if (item.unlocked) FontWeight.Bold else FontWeight.Medium,
+                color = if (item.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        // 底部未解锁微进度条（仅 2dp 细线，保持正方形干净精致）
+        if (!item.unlocked && item.progress > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(0.76f)
+                    .height(2.dp)
+                    .clip(DesignShape.Pill)
+                    .background(if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth((item.progress / 100f).coerceIn(0.06f, 1f))
+                        .fillMaxHeight()
+                        .clip(DesignShape.Pill)
+                        .background(fx.primary.copy(alpha = 0.65f)),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun AchievementDetailDialog(
+    item: AchievementItem,
+    isEquipped: Boolean,
+    canEquip: Boolean,
+    onEquip: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val fx = remember(item.rarity) { rarityFxOf(item.rarity) }
+    val dark = LocalAppearance.current.dark
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = if (dark) Color(0xFF20222A) else Color.White,
+        shape = RoundedCornerShape(26.dp),
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AchievementShowcaseCrest(
+                    rarity = item.rarity,
+                    unlocked = item.unlocked,
+                    size = 96.dp,
+                    achievementId = item.id,
+                    expired = item.status == "expired",
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(item.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        if (item.unlocked) EquippedAchievementBadge(item, compact = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "${item.rarityLabel} · +${item.points} 分",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = fx.primary,
+                            modifier = Modifier
+                                .clip(DesignShape.Pill)
+                                .background(fx.primary.copy(alpha = 0.13f), DesignShape.Pill)
+                                .padding(horizontal = 9.dp, vertical = 2.dp),
+                        )
+                        val modeLabel = when {
+                            !item.unlocked -> "未解锁"
+                            isEquipped -> "佩戴中"
+                            item.status == "expired" -> "曾达成"
+                            item.hold > 0 -> "连持 ${item.hold} 场"
+                            item.mode == "timed" -> "限时生效"
+                            else -> "永久成就"
+                        }
+                        Text(
+                            text = modeLabel,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .clip(DesignShape.Pill)
+                                .background(if (dark) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.05f), DesignShape.Pill)
+                                .padding(horizontal = 9.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = item.desc,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                if (!item.unlocked) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        ProgressBar(item.progress.toDouble(), fx.primary.copy(alpha = 0.78f))
+                        Text(
+                            text = "当前进度 ${item.progress}%",
+                            style = TabularStyle,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        )
+                    }
+                } else {
+                    val meta = buildList {
+                        item.firstAt?.takeIf(String::isNotBlank)?.let { add("首次达成：$it") }
+                        if (item.mode == "timed" && item.best > 0) add("最高连持 ${item.best} 场")
+                    }.joinToString(" · ")
+                    if (meta.isNotBlank()) {
+                        Text(meta, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (canEquip && !isEquipped) {
+                TextButton(onClick = onEquip) {
+                    Text("佩戴闪光徽章", fontWeight = FontWeight.Bold, color = fx.primary)
+                }
+            } else {
+                TextButton(onClick = onDismiss) {
+                    Text(if (isEquipped) "当前已佩戴" else "知道了", fontWeight = FontWeight.SemiBold)
+                }
+            }
+        },
+        dismissButton = if (canEquip && !isEquipped) {
+            { TextButton(onClick = onDismiss) { Text("关闭") } }
+        } else null,
+    )
 }
 
 @Composable

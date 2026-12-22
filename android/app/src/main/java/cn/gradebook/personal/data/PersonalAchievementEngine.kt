@@ -54,6 +54,8 @@ object PersonalAchievementEngine {
         val examMap: Map<Int, Exam> = exs.associateBy { it.id }
         fun rec(eid: Int): Record? = student.records[eid]
         val participated: List<Exam> = exs.filter { rec(it.id) != null }
+        /** 跨场总分/总排名横向成就仅在全考（≥6 科）间计算；若尚无全考则回退全部考试。 */
+        val fullParticipated: List<Exam> = participated.filter { it.isFullExam() }.ifEmpty { participated }
 
         fun total(eid: Int): Double? = rec(eid)?.total?.value?.takeIf { it.isFinite() }
         fun rate(eid: Int): Double? {
@@ -97,7 +99,7 @@ object PersonalAchievementEngine {
     }
 
     private fun rankSteps(ctx: EvalCtx): List<Triple<Exam, Int, Int>> {
-        val arr = ctx.participated.map { it to ctx.cr(it.id) }
+        val arr = ctx.fullParticipated.map { it to ctx.cr(it.id) }
         val out = mutableListOf<Triple<Exam, Int, Int>>()
         for (i in 1 until arr.size) {
             val prev = arr[i - 1].second
@@ -116,29 +118,29 @@ object PersonalAchievementEngine {
             val h = ctx.participated.filter { e -> val ks = ctx.ekeys(e.id); ks.isNotEmpty() && ks.all { ctx.subjVal(e.id, it) != null } }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("rank3", "班级第三", "academic", "rare", "timed", "单场考试总分班级第 3 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.cr(it.id) == 3 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("rank3", "班级第三", "academic", "rare", "timed", "全考总分班级第 3 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.cr(it.id) == 3 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("rank2", "班级第二", "academic", "epic", "timed", "单场考试总分班级第 2 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.cr(it.id) == 2 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("rank2", "班级第二", "academic", "epic", "timed", "全考总分班级第 2 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.cr(it.id) == 2 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("rank1", "班级第一", "academic", "legend", "timed", "单场考试总分班级第 1 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.cr(it.id) == 1 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("rank1", "班级第一", "academic", "legend", "timed", "全考总分班级第 1 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.cr(it.id) == 1 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("g300", "年级前三百", "academic", "common", "timed", "单场考试总分年级前 300 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.gr(it.id)?.let { g -> g <= 300 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("g300", "年级前三百", "academic", "common", "timed", "全考总分年级前 300 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.gr(it.id)?.let { g -> g <= 300 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("g100", "年级前百", "academic", "rare", "timed", "单场考试总分年级前 100 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.gr(it.id)?.let { g -> g <= 100 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("g100", "年级前百", "academic", "rare", "timed", "全考总分年级前 100 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.gr(it.id)?.let { g -> g <= 100 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("g50", "年级前五十", "academic", "epic", "timed", "单场考试总分年级前 50 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.gr(it.id)?.let { g -> g <= 50 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("g50", "年级前五十", "academic", "epic", "timed", "全考总分年级前 50 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.gr(it.id)?.let { g -> g <= 50 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("g10", "年级前十", "academic", "legend", "timed", "单场考试总分年级前 10 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.gr(it.id)?.let { g -> g <= 10 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("g10", "年级前十", "academic", "legend", "timed", "全考总分年级前 10 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.gr(it.id)?.let { g -> g <= 10 } == true }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
-        add(AchDef("g1", "年级第一", "academic", "mythic", "timed", "单场考试总分年级第 1 名", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.gr(it.id) == 1 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
+        add(AchDef("g1", "年级第一", "academic", "mythic", "timed", "全考总分年级第 1 名", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.gr(it.id) == 1 }; EvalOutcome(h.map { it.id }, value = h.size.toDouble(), goal = 1.0)
         })
         add(AchDef("perfect", "满分传奇", "academic", "mythic", "permanent", "任一单科考到该科满分", 1.0) { ctx ->
             val h = ctx.participated.filter { e ->
@@ -181,8 +183,8 @@ object PersonalAchievementEngine {
             val h = rankSteps(ctx).filter { it.second - it.third >= 30 }.map { it.first.id }
             EvalOutcome(h, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("up2", "节节攀升", "growth", "rare", "permanent", "连续 3 场班名次逐场上升", 3.0) { ctx ->
-            val arr = ctx.participated.map { ctx.cr(it.id) }
+        add(AchDef("up2", "节节攀升", "growth", "rare", "permanent", "连续 3 场全考班名次逐场上升", 3.0) { ctx ->
+            val arr = ctx.fullParticipated.map { ctx.cr(it.id) }
             val hit = mutableListOf<Int>()
             var best = 0
             for (i in 1 until arr.size) {
@@ -195,12 +197,12 @@ object PersonalAchievementEngine {
                     if (a != null && b != null && a < b) { chain++; j-- } else break
                 }
                 best = max(best, chain)
-                if (chain >= 3) hit.add(ctx.participated[i].id)
+                if (chain >= 3) hit.add(ctx.fullParticipated[i].id)
             }
             EvalOutcome(hit, done = best >= 3, value = best.toDouble(), goal = 3.0)
         })
-        add(AchDef("up3", "步步高升", "growth", "rare", "permanent", "连续 3 场总分得分率上升", 3.0) { ctx ->
-            val arr = ctx.participated.map { ctx.rate(it.id) }
+        add(AchDef("up3", "步步高升", "growth", "rare", "permanent", "连续 3 场全考总分得分率上升", 3.0) { ctx ->
+            val arr = ctx.fullParticipated.map { ctx.rate(it.id) }
             val hit = mutableListOf<Int>()
             var best = 0
             for (i in 1 until arr.size) {
@@ -213,7 +215,7 @@ object PersonalAchievementEngine {
                     if (a != null && b != null && a > b) { chain++; j-- } else break
                 }
                 best = max(best, chain)
-                if (chain >= 3) hit.add(ctx.participated[i].id)
+                if (chain >= 3) hit.add(ctx.fullParticipated[i].id)
             }
             EvalOutcome(hit, done = hit.isNotEmpty(), value = min(best, 3).toDouble(), goal = 3.0)
         })
@@ -227,8 +229,8 @@ object PersonalAchievementEngine {
             val best = segmentsOf(ctx.exs.map { ctx.rec(it.id) != null }).maxOfOrNull { it.count } ?: 0
             EvalOutcome(done = best >= 5, value = best.toDouble(), goal = 5.0)
         })
-        add(AchDef("steady3", "稳定输出", "steady", "rare", "permanent", "连续 3 场总分得分率波动 ≤ 5%", 3.0) { ctx ->
-            val arr = ctx.participated.map { ctx.rate(it.id) }
+        add(AchDef("steady3", "稳定输出", "steady", "rare", "permanent", "连续 3 场全考总分得分率波动 ≤ 5%", 3.0) { ctx ->
+            val arr = ctx.fullParticipated.map { ctx.rate(it.id) }
             var best = 0
             for (i in 2 until arr.size) {
                 val w = listOf(arr[i - 2], arr[i - 1], arr[i])
@@ -239,27 +241,27 @@ object PersonalAchievementEngine {
             }
             EvalOutcome(done = best >= 3, value = best.toDouble(), goal = 3.0)
         })
-        add(AchDef("excel3", "优秀常客", "steady", "epic", "permanent", "累计 ≥3 场总分得分率 ≥ 80%", 3.0) { ctx ->
-            val n = ctx.participated.count { ctx.rate(it.id)?.let { r -> r >= 80.0 } == true }
+        add(AchDef("excel3", "优秀常客", "steady", "epic", "permanent", "累计 ≥3 场全考总分得分率 ≥ 80%", 3.0) { ctx ->
+            val n = ctx.fullParticipated.count { ctx.rate(it.id)?.let { r -> r >= 80.0 } == true }
             EvalOutcome(done = n >= 3, value = n.toDouble(), goal = 3.0)
         })
-        add(AchDef("never_drop", "从不掉队", "steady", "epic", "permanent", "所有参加场次的总分得分率均 ≥ 60%", 2.0) { ctx ->
-            val rates = ctx.participated.mapNotNull { ctx.rate(it.id) }
+        add(AchDef("never_drop", "从不掉队", "steady", "epic", "permanent", "所有参加全考的总分得分率均 ≥ 60%", 2.0) { ctx ->
+            val rates = ctx.fullParticipated.mapNotNull { ctx.rate(it.id) }
             val done = rates.size >= 2 && rates.all { it >= 60.0 }
             EvalOutcome(done = done, value = rates.count { it >= 60.0 }.toDouble(), goal = max(2, rates.size).toDouble())
         })
 
         // ---- E. 挑战突破 ----
-        add(AchDef("all80", "单场全优", "challenge", "rare", "permanent", "单场考试所有科目得分率 ≥ 80%", 1.0) { ctx ->
-            val h = ctx.participated.filter { e -> val ks = ctx.ekeys(e.id); ks.isNotEmpty() && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 80.0 } == true } }
+        add(AchDef("all80", "单场全优", "challenge", "rare", "permanent", "单场全考所有科目得分率 ≥ 80%", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { e -> val ks = ctx.ekeys(e.id); ks.isNotEmpty() && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 80.0 } == true } }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("all70", "稳如磐石", "challenge", "epic", "permanent", "单场考试所有科目得分率 ≥ 70%", 1.0) { ctx ->
-            val h = ctx.participated.filter { e -> val ks = ctx.ekeys(e.id); ks.size >= 2 && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 70.0 } == true } }
+        add(AchDef("all70", "稳如磐石", "challenge", "epic", "permanent", "单场全考所有科目得分率 ≥ 70%", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { e -> val ks = ctx.ekeys(e.id); ks.size >= 2 && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 70.0 } == true } }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("top3x5", "稳居前列", "challenge", "epic", "permanent", "累计 5 场班名次进入前三", 5.0) { ctx ->
-            val n = ctx.participated.count { ctx.cr(it.id)?.let { r -> r <= 3 } == true }
+        add(AchDef("top3x5", "稳居前列", "challenge", "epic", "permanent", "累计 5 场全考班名次进入前三", 5.0) { ctx ->
+            val n = ctx.fullParticipated.count { ctx.cr(it.id)?.let { r -> r <= 3 } == true }
             EvalOutcome(done = n >= 5, value = n.toDouble(), goal = 5.0)
         })
         add(AchDef("double_full", "双科满分", "challenge", "legend", "permanent", "同一场考试 ≥2 个科目考到满分", 1.0) { ctx ->
@@ -271,12 +273,12 @@ object PersonalAchievementEngine {
             }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("rate95", "百尺竿头", "challenge", "legend", "permanent", "单场总分得分率 ≥ 95%", 1.0) { ctx ->
-            val h = ctx.participated.filter { ctx.rate(it.id)?.let { r -> r >= 95.0 } == true }
+        add(AchDef("rate95", "百尺竿头", "challenge", "legend", "permanent", "单场全考总分得分率 ≥ 95%", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { ctx.rate(it.id)?.let { r -> r >= 95.0 } == true }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
-        add(AchDef("perfect_all", "完美主义", "challenge", "mythic", "permanent", "单场考试所有科目得分率 ≥ 90%", 1.0) { ctx ->
-            val h = ctx.participated.filter { e -> val ks = ctx.ekeys(e.id); ks.size >= 2 && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 90.0 } == true } }
+        add(AchDef("perfect_all", "完美主义", "challenge", "mythic", "permanent", "单场全考所有科目得分率 ≥ 90%", 1.0) { ctx ->
+            val h = ctx.fullParticipated.filter { e -> val ks = ctx.ekeys(e.id); ks.size >= 2 && ks.all { ctx.subjRate(e.id, it)?.let { r -> r >= 90.0 } == true } }
             EvalOutcome(h.map { it.id }, value = if (h.isNotEmpty()) 1.0 else 0.0, goal = 1.0)
         })
 
@@ -329,8 +331,10 @@ object PersonalAchievementEngine {
 
             if (unlocked) {
                 if (def.mode == "timed") {
+                    // 总分限时称号只在全考序列中计算连续保持与过期；单科限时称号在考过该科的场次中计算
+                    val timedPool = if (def.cat == "academic") ctx.fullParticipated else ctx.participated
                     val hitSet = hits.toSet()
-                    val flags = ctx.participated.map { it.id in hitSet }
+                    val flags = timedPool.map { it.id in hitSet }
                     val segs = segmentsOf(flags)
                     best = segs.maxOfOrNull { it.count } ?: 0
                     val lastSeg = segs.lastOrNull()
@@ -338,13 +342,13 @@ object PersonalAchievementEngine {
                     hold = if (active) lastSeg!!.count else 0
                     status = if (active) "active" else "expired"
                     segs.forEach { seg ->
-                        starts.add(ctx.participated[seg.from].id)
-                        ends.add(ctx.participated[seg.to].id)
+                        starts.add(timedPool[seg.from].id)
+                        ends.add(timedPool[seg.to].id)
                     }
                     val lastHitId = hits.lastOrNull()
-                    val lastHitIdx = ctx.participated.indexOfFirst { it.id == lastHitId }
-                    val after = if (lastHitIdx >= 0) ctx.participated.getOrNull(lastHitIdx + 1) else null
-                    expiresAfter = after?.name ?: "下一次考试"
+                    val lastHitIdx = timedPool.indexOfFirst { it.id == lastHitId }
+                    val after = if (lastHitIdx >= 0) timedPool.getOrNull(lastHitIdx + 1) else null
+                    expiresAfter = after?.name ?: "下一次全考"
                     if (active) best = max(best, hold)
                 } else {
                     status = "active"

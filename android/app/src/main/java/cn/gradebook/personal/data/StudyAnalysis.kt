@@ -46,15 +46,25 @@ private fun studyYear(term: String): String? {
     return "高${label}学年"
 }
 
-/** 范围沿用服务端考试顺序，本学期优先使用最新考试的标注。 */
+/**
+ * 范围沿用考试时间顺序：
+ * - 横向对比范围（全部全考 / 本学期 / 本学年 / 历史学期 / 历史学年）仅纳入至少 6 科的「全考」
+ *   （覆盖九科全考、纯理科六科、纯文科六科、3+1+2 六科等），过滤零散周测/单科小测；
+ * - 若当前库中尚无 ≥6 科考试，则平滑回退全部考试；
+ * - 单场下拉仍保留全部考试，方便查看单场小测明细。
+ */
 fun Dataset.studyScopes(): List<StudyScope> {
-    val latest = exams.lastOrNull() ?: return emptyList()
+    if (exams.isEmpty()) return emptyList()
+    val fullList = fullExams()
+    val comparePool = fullList.ifEmpty { exams }
+    val hasFilteredPartial = fullList.isNotEmpty() && fullList.size < exams.size
+    val latest = comparePool.last()
     val term = latest.term.trim().ifEmpty { classes.singleOrNull()?.term?.trim().orEmpty() }
     val year = studyYear(term)
-    val terms = exams.groupBy { it.term.trim() }
-    val years = exams.groupBy { studyYear(it.term) }
+    val terms = comparePool.groupBy { it.term.trim() }
+    val years = comparePool.groupBy { studyYear(it.term) }
     return buildList {
-        add(StudyScope("all", "全部考试", exams))
+        add(StudyScope("all", if (hasFilteredPartial) "全部全考（≥6科）" else "全部考试", comparePool))
         if (term.isNotEmpty()) terms[term]?.let { add(StudyScope("curterm", "本学期 · $term", it)) }
         if (year != null) years[year]?.let { add(StudyScope("curyear", "本学年 · $year", it)) }
         for ((name, list) in terms) {
@@ -89,7 +99,12 @@ private fun rankGain(after: Int?, before: Int?): Int? = if (after != null && bef
 
 private fun StudyPoint.compareWith(previous: StudyPoint?, key: String): StudyPoint {
     if (previous == null || full == null || previous.full == null || previous.exam.id == exam.id) return this
-    if (key == "total" && exam.subjects.map { it.key }.toSet() != previous.exam.subjects.map { it.key }.toSet()) return this
+    if (key == "total") {
+        val bothFull = exam.isFullExam() && previous.exam.isFullExam()
+        val sameSubjects = exam.subjects.map { it.key }.toSet() == previous.exam.subjects.map { it.key }.toSet()
+        // 全考之间（如九科全考与文/理六科全考）允许按得分率与名次横向对比；不足 6 科的小测仅在科目完全一致且无全考混入时对比
+        if (!bothFull && !(sameSubjects && !exam.isFullExam() && !previous.exam.isFullExam())) return this
+    }
     val date = exam.examDate()
     if (date != null && previous.exam.examDate()?.isBefore(date) != true) return this
     return copy(
@@ -106,13 +121,15 @@ private class StudySource(val data: Dataset, studentId: Int?) {
     private val wholeClass = data.user.isTeacher && studentId == null
     private val student = if (studentId == null) data.students.singleOrNull() else data.students.find { it.id == studentId }
 
-    /** 单场对照排除同日和未来考试。没有日期时沿用维护的顺序。 */
+    /** 单场对照排除同日和未来考试；全考只对照更早的全考（≥6 科），不拿单科/三科小测作基准。 */
     fun baseline(exam: Exam): Exam? {
+        val pool = if (exam.isFullExam()) data.fullExams() else data.exams
         val date = exam.examDate()
         val earlier = if (date != null) {
-            data.exams.filter { it.examDate()?.isBefore(date) == true }.sortedByDescending { it.date }
+            pool.filter { it.id != exam.id && it.examDate()?.isBefore(date) == true }.sortedByDescending { it.date }
         } else {
-            data.exams.take(data.exams.indexOfFirst { it.id == exam.id }.coerceAtLeast(0)).asReversed()
+            val idx = pool.indexOfFirst { it.id == exam.id }
+            pool.take(idx.coerceAtLeast(0)).asReversed()
         }
         val keys = exam.subjects.filter { wholeClass || student?.records?.get(exam.id)?.subs?.get(it.key)?.value.validMark(it.full) != null }
             .map { it.key }.toSet()

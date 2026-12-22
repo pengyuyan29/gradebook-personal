@@ -110,14 +110,11 @@
 git clone https://github.com/pengyuyan29/gradebook-personal.git
 cd gradebook-personal
 
-# 2. 构建 Debug APK + 运行全部单元测试与 Lint
-.\\scripts\\build-android.ps1 -Variant Debug
+# 2. 正式固定签名 Release 构建（含全部单测、Lint、指纹验签与清单同步；不打 Debug 包）
+powershell -ExecutionPolicy Bypass -File .\\scripts\\build-android.ps1 -Variant Release -UpdateManifest
 
-# 3. 正式固定签名 Release 构建并同步版本清单与官网页面
-.\\scripts\\build-android.ps1 -Variant Release -UpdateManifest
-
-# 4. 一键提交代码、打 Tag、发布 GitHub Release 并触发 Pages 部署
-.\\scripts\\publish-release.ps1 -Build`,
+# 3. 一键提交代码、打 Tag、发布 GitHub Release 并触发 Pages 部署
+powershell -ExecutionPolicy Bypass -File .\\scripts\\publish-release.ps1 -Build`,
       tips: [
         'android/signing/signing.properties 与 *.jks 已被 .gitignore 严格排除，发版脚本会二次拦检防止私钥泄漏',
         'build-android.ps1 自动使用 apksigner 核验固定证书 SHA-256 指纹，杜绝签名漂移导致无法覆盖安装',
@@ -307,12 +304,12 @@ cd gradebook-personal
       const res = await fetch(API_URL, { headers: { Accept: 'application/vnd.github+json' } });
       if (!res.ok) return;
       const rel = await res.json();
-      const tag = String(rel.tag_name || 'v1.0.0').trim();
+      const tag = String(rel.tag_name || 'v1.0.1').trim();
       const body = String(rel.body || '');
       const apk = (rel.assets || []).find((a) => a && /\.apk$/i.test(a.name || ''));
       const codeMatch = body.match(/versionCode\s*[:：=]\s*(\d+)/i);
       const shaMatch = body.match(/sha-?256\s*[:：]\s*([0-9a-fA-F]{64})/i);
-      const buildCode = codeMatch ? codeMatch[1] : '100';
+      const buildCode = codeMatch ? codeMatch[1] : '101';
       const sizeText = apk ? formatBytes(apk.size) : '1.6 MB';
       const published = String(rel.published_at || '').slice(0, 10);
 

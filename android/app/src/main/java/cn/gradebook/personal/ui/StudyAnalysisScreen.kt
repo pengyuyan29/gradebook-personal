@@ -289,13 +289,14 @@ fun AnalysisScreen(model: GradeViewModel) {
     }
     val student = data.students.find { it.id == state.studentId }
     val wholeClass = data.user.isTeacher && student == null
-    val group = state.scoreGroup.takeIf(exam::hasGroup) ?: "total"
     val scopes = remember(data.exams, data.classes) { data.studyScopes() }
     var scopeKey by rememberSaveable(state.classId) { mutableStateOf("all") }
-    val scope = scopes.find { it.key == scopeKey && it.exams.any { item -> item.id == exam.id } }
+    val scope = scopes.find { it.key == scopeKey }
         ?: scopes.first { it.key == "all" }
     LaunchedEffect(scope.key) { scopeKey = scope.key }
     val exams = scope.exams
+    val displayExam = exams.find { it.id == exam.id } ?: exams.last()
+    val group = state.scoreGroup.takeIf(displayExam::hasGroup) ?: "total"
     val matrix = remember(data, exams, student?.id, group) {
         data.studyHeatmap(exams, student?.id, group)
     }
@@ -306,7 +307,10 @@ fun AnalysisScreen(model: GradeViewModel) {
     }
     var metricKey by rememberSaveable(state.classId, wholeClass) { mutableStateOf("rate") }
     val metric = if (wholeClass && metricKey !in listOf("rate", "score")) "rate" else metricKey
-    val current = series.first { it.exam.id == exam.id }
+    val current = series.find { it.exam.id == displayExam.id } ?: series.last()
+    val filteredPartialCount = remember(data, scope.key) {
+        if (!scope.key.startsWith("exam:") && data.fullExams().isNotEmpty()) data.nonFullExamCount() else 0
+    }
     val title = when {
         wholeClass -> "班级均分"
         data.user.isTeacher -> student?.name ?: "个人"
@@ -343,7 +347,7 @@ fun AnalysisScreen(model: GradeViewModel) {
                     Text("$title · ${subjectLabel}趋势", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     Pill("${exams.size} 场")
                 }
-                val groups = exam.availableGroups()
+                val groups = displayExam.availableGroups()
                 val filtersState = rememberLazyListState()
                 val activeIndex = if (subject == null) groups.indexOf(group) else groups.size + matrix.indexOf(subject)
                 LaunchedEffect(activeIndex) {
@@ -379,8 +383,15 @@ fun AnalysisScreen(model: GradeViewModel) {
                         }
                     }
                 }
-                StudyTrendChart(series, metric = metric, selectedExamId = exam.id, onExamClick = model::selectExam)
+                StudyTrendChart(series, metric = metric, selectedExamId = displayExam.id, onExamClick = model::selectExam)
                 TrendSummary(series, current, metric)
+                if (filteredPartialCount > 0) {
+                    Text(
+                        text = "横向对比仅纳入 ≥6 科全考（九科 / 文理六科等），已自动过滤 $filteredPartialCount 场小测；可在上方范围菜单单选查看小测。",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                    )
+                }
             }
         }
     }
@@ -388,26 +399,26 @@ fun AnalysisScreen(model: GradeViewModel) {
         if (matrix.isNotEmpty()) item {
             Heatmap(matrix, exams, group, wholeClass, model::selectExam)
         }
-        if (wholeClass) item { Distribution(data, exam, group) }
+        if (wholeClass) item { Distribution(data, displayExam, group) }
         item {
             PaperCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExamPicker(
                         exams = exams,
-                        exam = exam,
+                        exam = displayExam,
                         onSelect = model::selectExam,
                         modifier = Modifier.weight(1f),
                         tag = "analysis-exam",
                         suffix = "${scoreGroupLabel(group)}表现",
                     )
                 }
-                if (exam.groupSubjects(group).size >= 3 && layout.dualPane) {
-                    SubjectRadarOverview(data, exam, student?.id, group)
+                if (displayExam.groupSubjects(group).size >= 3 && layout.dualPane) {
+                    SubjectRadarOverview(data, displayExam, student?.id, group)
                     GlassDivider()
                 }
                 Text(if (wholeClass) "各科班级平均分 / 满分" else "成绩 / 满分 · 竖线为同场班均",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                exam.groupSubjects(group).forEach { SubjectBarItem(data, exam, it, student?.id) }
+                displayExam.groupSubjects(group).forEach { SubjectBarItem(data, displayExam, it, student?.id) }
             }
         }
     }
@@ -417,7 +428,7 @@ fun AnalysisScreen(model: GradeViewModel) {
             items(series.asReversed(), key = { "history-${it.exam.id}" }) { p ->
                 InteractiveGlassCard(
                     onClick = { model.selectExam(p.exam.id) },
-                    selected = p.exam.id == exam.id, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    selected = p.exam.id == displayExam.id, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(p.exam.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

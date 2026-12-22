@@ -153,7 +153,9 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         val dataset = snap.toDataset()
         val archive = PersonalAchievementEngine.evaluate(dataset)
         val exams = dataset.exams
-        val resolvedExamId = exams.find { it.id == preferredExamId }?.id ?: exams.lastOrNull()?.id
+        val resolvedExamId = exams.find { it.id == preferredExamId }?.id
+            ?: exams.lastOrNull { it.isFullExam() }?.id
+            ?: exams.lastOrNull()?.id
         val currentExam = exams.find { it.id == resolvedExamId }
         val resolvedGroup = if (currentExam != null && currentExam.hasGroup(state.scoreGroup)) state.scoreGroup else "total"
         val resolvedRecap = if (state.recapOpen) personalRecapData(dataset, archive) else state.recapData

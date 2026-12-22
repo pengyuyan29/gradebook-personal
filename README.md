@@ -3,7 +3,7 @@
 > 面向学生个人的完全离线单机版 Android 成绩管理与学情分析客户端（MIT 开源）。独立包名 `cn.gradebook.personal`，可与班级版 [`pengyuyan29/grade-manager`](https://github.com/pengyuyan29/grade-manager) 共存安装。
 
 - **开源官网与下载**：https://pengyuyan29.github.io/gradebook-personal/
-- **最新安装包下载**：[`gradebook-personal-1.0.0.apk`](https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.0/gradebook-personal-1.0.0.apk)
+- **最新安装包下载**：[`gradebook-personal-1.0.1.apk`](https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.1/gradebook-personal-1.0.1.apk)
 
 ---
 
@@ -35,21 +35,20 @@
 
 ## 本地构建与发布流程（对齐原版）
 
+> **构建规范**：本仓库日常构建与对外交付**一律仅构建固定签名正式版 Release APK，不再打 Debug 包**（`build-android.ps1` 已自动包含全部单元测试 `testDebugUnitTest`、Android Lint `lintDebug` 及 `apksigner` 证书指纹校验，无需单独打 Debug APK）。
+
 仓库根目录执行：
 
 ```powershell
-# 1. 构建 Debug APK + 运行全部单元测试与 Lint
-.\scripts\build-android.ps1 -Variant Debug
-
-# 2. 配置固定正式签名（首次构建 Release 前）
+# 1. 配置固定正式签名（首次构建前执行一次）
 Copy-Item android/signing/signing.properties.example android/signing/signing.properties
 # 编辑 android/signing/signing.properties 填入密钥库路径与密码（已被 .gitignore 忽略）
 
-# 3. 构建固定签名 Release APK + apksigner 证书指纹核验 + 同步版本清单与 site/
-.\scripts\build-android.ps1 -Variant Release -UpdateManifest
+# 2. 构建固定签名 Release APK + 单测 + Lint + 证书指纹核验 + 同步版本清单与 site/
+powershell -ExecutionPolicy Bypass -File .\scripts\build-android.ps1 -Variant Release -UpdateManifest
 
-# 4. 一键全链路发布（构建 -> 验签 -> 同步版本 -> 推送代码与 Tag -> 发布 GitHub Release 并上传 APK）
-.\scripts\publish-release.ps1 -Build
+# 3. 一键全链路发布（构建 Release -> 验签 -> 同步版本 -> 推送代码与 Tag -> 发布 GitHub Release 并上传 APK）
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-release.ps1 -Build
 ```
 
 ## 开源协议

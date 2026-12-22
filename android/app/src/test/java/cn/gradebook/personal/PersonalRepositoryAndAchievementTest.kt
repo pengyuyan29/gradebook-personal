@@ -145,4 +145,71 @@ class PersonalRepositoryAndAchievementTest {
         assertTrue(perfect.unlocked)
         assertEquals("active", perfect.status) // permanent never expires
     }
+
+    @Test
+    fun horizontalComparisonIncludesOnlyFullExamsWithAtLeastSixSubjects() {
+        fun makeExam(id: Int, name: String, date: String, keys: List<String>, rate: Double, classRank: Int): StoredExam {
+            val subs = keys.map { k ->
+                val preset = STANDARD_SUBJECTS.first { it.key == k }
+                StoredSubjectScore(k, preset.name, preset.defaultFull, preset.defaultFull * rate)
+            }
+            val total = subs.sumOf { it.score!! }
+            val full = subs.sumOf { it.full }
+            return StoredExam(
+                id = id,
+                name = name,
+                date = date,
+                term = "2026-2027学年上学期",
+                subjects = subs,
+                totalScore = total,
+                totalFull = full,
+                totalClassRank = classRank,
+            )
+        }
+
+        val nineKeys = listOf("yw", "sx", "yy", "wl", "hx", "sw", "zz", "ls", "dl")
+        val scienceSix = listOf("yw", "sx", "yy", "wl", "hx", "sw") // 不考政史地
+        val artsSix = listOf("yw", "sx", "yy", "zz", "ls", "dl")    // 不考物化生
+
+        val snap = PersonalStoreSnapshot(
+            exams = listOf(
+                makeExam(1, "九科全考一月考", "2026-09-20", nineKeys, 0.80, 5),
+                makeExam(2, "数学单科周测", "2026-10-05", listOf("sx"), 0.96, 1),
+                makeExam(3, "理科六科期中", "2026-11-05", scienceSix, 0.85, 3),
+                makeExam(4, "语数英三科小测", "2026-11-20", listOf("yw", "sx", "yy"), 0.90, 1),
+                makeExam(5, "文科六科期末", "2026-12-18", artsSix, 0.88, 2),
+            ),
+        )
+        val ds = snap.toDataset()
+
+        // 仅 9 科、理科 6 科、文科 6 科进入横比（共 3 场），单科与三科小测被过滤
+        val fullList = ds.horizontalCompareExams()
+        assertEquals(listOf(1, 3, 5), fullList.map { it.id })
+        assertEquals(2, ds.nonFullExamCount())
+
+        val scopes = ds.studyScopes()
+        val allScope = scopes.first { it.key == "all" }
+        assertEquals(listOf(1, 3, 5), allScope.exams.map { it.id })
+        // 单场范围仍保留小测以便单独查看
+        assertTrue(scopes.any { it.key == "exam:2" })
+
+        // 九科全考 -> 理科六科全考 直接横比得分率与排名，中间的数学单科周测不破坏基准
+        val highlights = ds.studyHighlights(ds.exams.first { it.id == 3 }, 1, "total")
+        assertEquals(1, highlights.summary.previousExam?.id)
+        assertTrue(highlights.summary.comparable)
+        assertEquals(5.0, highlights.summary.rateChange!!, 1e-6)
+        assertEquals(2, highlights.summary.classRankChange)
+
+        // 全考总分趋势序列：九科 -> 理科六科 -> 文科六科 连续可比
+        val series = ds.studySeries(fullList, 1, "total")
+        assertEquals(3, series.size)
+        assertTrue(series[1].comparable)
+        assertTrue(series[2].comparable)
+        assertEquals(3.0, series[2].rateChange!!, 1e-6)
+
+        // 总分班排第一成就不会被 1 科或 3 科小测误解锁
+        val archive = PersonalAchievementEngine.evaluate(ds)
+        val rank1 = archive.items.first { it.id == "rank1" }
+        assertFalse(rank1.unlocked)
+    }
 }

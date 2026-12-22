@@ -22,13 +22,18 @@
    - 支持离线新建、编辑、删除考试与各科成绩，可自定义科目与满分，支持手动补录班排/年排/班均（重新同步任意平台时默认保留手动修订）。
    - 支持通过系统文件选择器导出/恢复完整 JSON 备份（含合并导入与完全替换两种模式）。
 
-## 本地构建与测试
+## 本地构建与发布规范
+
+> **重要规范**：日常构建与交付**一律仅构建固定签名正式版 Release APK，不要再打 Debug 包**。`build-android.ps1` 在构建 Release 的同时会自动运行全部单元测试、Lint 检查与 `apksigner` 证书指纹核验。
 
 在仓库根目录执行：
 
 ```powershell
-# 构建 Debug APK + 运行全部单元测试 + Lint 检查
-.\scripts\build-personal-android.ps1 -Variant Debug
+# 构建固定签名 Release APK + 全部单元测试 + Lint + 证书指纹核验 + 同步版本清单
+powershell -ExecutionPolicy Bypass -File .\scripts\build-android.ps1 -Variant Release -UpdateManifest
+
+# 一键发布 GitHub Release 并更新 GitHub Pages 官网
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-release.ps1 -Build
 
 # 真实新教育账号脱敏探测（核对贵校接口字段）
 node scripts/probe-xinjiaoyu.mjs

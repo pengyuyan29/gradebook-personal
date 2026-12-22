@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
@@ -71,10 +72,14 @@ fun HomeScreen(
     }
     val trend = remember(data, exam, activeGroup) {
         if (data == null || exam == null) emptyList() else {
-            val index = data.exams.indexOf(exam)
-            val start = (index - 3).coerceIn(0, (data.exams.size - 6).coerceAtLeast(0))
-            data.studySeries(data.exams.drop(start).take(6), 1, activeGroup)
+            val comparePool = data.horizontalCompareExams()
+            val index = comparePool.indexOfFirst { it.id == exam.id }.let { if (it >= 0) it else comparePool.lastIndex }
+            val start = (index - 3).coerceIn(0, (comparePool.size - 6).coerceAtLeast(0))
+            data.studySeries(comparePool.drop(start).take(6), 1, activeGroup)
         }
+    }
+    val filteredPartialCount = remember(data) {
+        if (data != null && data.fullExams().isNotEmpty()) data.nonFullExamCount() else 0
     }
     fun analyze(subject: String? = null) {
         model.selectAnalysisSubject(subject)
@@ -129,6 +134,13 @@ fun HomeScreen(
                     PaperCard {
                         SectionTitle("${scoreGroupFullLabel(activeGroup)}趋势", "查看分析", { analyze() })
                         StudyTrendChart(trend, selectedExamId = exam.id, onExamClick = model::selectExam)
+                        if (filteredPartialCount > 0) {
+                            Text(
+                                text = "横比仅纳入 ≥6 科全考，已过滤 $filteredPartialCount 场小测",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     HomeInsights(insights, ::analyze)
                     SubjectCard(
@@ -170,6 +182,13 @@ fun HomeScreen(
                     PaperCard {
                         SectionTitle("${scoreGroupFullLabel(activeGroup)}趋势", "查看分析", { analyze() })
                         StudyTrendChart(trend, selectedExamId = exam.id, onExamClick = model::selectExam)
+                        if (filteredPartialCount > 0) {
+                            Text(
+                                text = "横比仅纳入 ≥6 科全考，已过滤 $filteredPartialCount 场小测",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
                 item { SectionTitle("最近考试", "查看全部", onScores) }
@@ -1049,7 +1068,7 @@ fun ProfileScreen(
             )
             GlassDivider()
             SettingRow(
-                icon = Icons.Rounded.HelpOutline,
+                icon = Icons.AutoMirrored.Rounded.HelpOutline,
                 label = "使用指引",
                 onClick = { model.openGuide(GuideMode.FRESH_INSTALL) },
             )
@@ -1078,10 +1097,11 @@ fun ProfileScreen(
                 onClick = onOpenAchievements,
             )
             val data = state.data
-            val recent = data?.exams?.takeLast(6).orEmpty()
+            val comparePool = data?.horizontalCompareExams().orEmpty()
+            val recent = comparePool.takeLast(6)
             val recentRates = recent.map { data?.rate(it) }
-            val allRates = data?.exams?.mapNotNull { data.rate(it) }.orEmpty()
-            val subjectCount = data?.exams?.flatMap { it.subjects }?.distinctBy { it.key }?.size ?: 0
+            val allRates = comparePool.mapNotNull { data?.rate(it) }
+            val subjectCount = comparePool.flatMap { it.subjects }.distinctBy { it.key }.size
             BentoCard(Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("个人学业快照", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
