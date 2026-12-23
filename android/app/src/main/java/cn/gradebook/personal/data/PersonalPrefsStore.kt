@@ -29,6 +29,14 @@ class PersonalPrefsStore(context: Context) {
         get() = prefs.getBoolean("reduceMotion", false)
         set(value) { prefs.edit().putBoolean("reduceMotion", value).apply() }
 
+    var glassOpacity: Float
+        get() = prefs.getFloat("glass_opacity", 0.25f).coerceIn(0.05f, 0.90f)
+        set(value) { prefs.edit().putFloat("glass_opacity", value.coerceIn(0.05f, 0.90f)).apply() }
+
+    var glassBlur: Float
+        get() = prefs.getFloat("glass_blur", 1.0f).coerceIn(0.2f, 2.4f)
+        set(value) { prefs.edit().putFloat("glass_blur", value.coerceIn(0.2f, 2.4f)).apply() }
+
     var equippedAchievementId: String?
         get() = prefs.getString("equipped_achievement_id", null)
         set(value) {

@@ -250,8 +250,14 @@ private fun AnalysisMenu(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, null, Modifier.size(17.dp), tint = NumberAccent)
-            Text(label, Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                label,
+                Modifier.weight(1f).marqueeTitle(),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
             Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp))
         }
         DropdownMenu(
@@ -431,7 +437,7 @@ fun AnalysisScreen(model: GradeViewModel) {
                     selected = p.exam.id == displayExam.id, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(p.exam.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(p.exam.name, Modifier.marqueeTitle(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         Text(p.exam.date.ifBlank { "日期未设置" }, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -483,7 +489,7 @@ private fun TrendSummary(series: List<StudyPoint>, current: StudyPoint, metric: 
     val subText = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(current.exam.name, Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(current.exam.name, Modifier.weight(1f).marqueeTitle(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             Text(metricText(current.valueFor(metric), metric), style = TabularStyle, fontSize = 17.sp,
                 fontWeight = FontWeight.Bold, color = NumberAccent)
         }

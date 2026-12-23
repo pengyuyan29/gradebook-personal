@@ -82,9 +82,10 @@ fun PaperAnswerScreen(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = exam?.name ?: "小题与答题卡",
+                    modifier = Modifier.marqueeTitle(),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
                 )
                 Text(
                     text = "小题得分明细与答题卡原图",

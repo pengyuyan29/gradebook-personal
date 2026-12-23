@@ -39,9 +39,9 @@
 
       <div class="nav-actions">
         <a class="nav-ghost" href="https://github.com/pengyuyan29/gradebook-personal" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
-        <a class="nav-cta" id="navDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.1/gradebook-personal-1.0.1.apk">
+        <a class="nav-cta" id="navDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.2/gradebook-personal-1.0.2.apk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          <span>下载 APK <em id="navVer">v1.0.1</em></span>
+          <span>下载 APK <em id="navVer">v1.0.2</em></span>
         </a>
       </div>
     </div>
@@ -54,9 +54,9 @@
           <span class="pulse-dot" aria-hidden="true"></span>
           <span>MIT 开源免费</span>
           <span class="pill-sep" aria-hidden="true">·</span>
-          <span id="heroVersionTag">v1.0.1 正式版</span>
+          <span id="heroVersionTag">v1.0.2 正式版</span>
           <span class="pill-sep" aria-hidden="true">·</span>
-          <span id="heroDateTag">2026-12-22</span>
+          <span id="heroDateTag">2026-12-23</span>
         </div>
 
         <h1>
@@ -69,7 +69,7 @@
         </p>
 
         <div class="hero-cta-row">
-          <a class="btn-download" id="heroDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.1/gradebook-personal-1.0.1.apk">
+          <a class="btn-download" id="heroDownloadBtn" href="https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.2/gradebook-personal-1.0.2.apk">
             <span class="btn-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v13m-5-5 5 5 5-5"/>
@@ -78,7 +78,7 @@
             </span>
             <span class="btn-text">
               <strong>下载 Android 安装包（个人单机版）</strong>
-              <small id="heroDownloadMeta">v1.0.1 (Build 101) · 1.6 MB · 纯单机离线 · 固定签名</small>
+              <small id="heroDownloadMeta">v1.0.2 (Build 102) · 1.6 MB · 纯单机离线 · 固定签名</small>
             </span>
           </a>
 
@@ -104,7 +104,7 @@
           </div>
           <div>
             <dt>最新版本</dt>
-            <dd id="specVersion">v1.0.1 (101)</dd>
+            <dd id="specVersion">v1.0.2 (102)</dd>
           </div>
           <div>
             <dt>安装包体积</dt>
@@ -343,19 +343,19 @@
         <div class="glass-panel">
           <div class="panel-head">
             <span class="eyebrow">LATEST RELEASE</span>
-            <h3><span id="changelogVersion">v1.0.1</span> 更新日志</h3>
+            <h3><span id="changelogVersion">v1.0.2</span> 更新日志</h3>
           </div>
           <ul class="changelog-list" id="changelogList">
-            <li>优化横向对比口径：仅纳入至少 6 科的全考（含九科全考、纯理科六科、纯文科六科、3+1+2 六科等），自动过滤周测/单科小测，修复九科与文理六科横比断线问题，且单场仍可随时查看小测明细</li>
-            <li>跨场总分排名与连续进步类成就同步改为仅在全考序列求值，避免被单科或三科小测误解锁或打断连持</li>
-            <li>重构成就殿堂为精致的移动端 3 列正方形流光方格（平板 5–6 列），大幅提升同屏密度；点击任意方格弹出大勋章详情窗查看解锁条件与佩戴</li>
-            <li>将名字后方显示的成就标识升级为纯图标动态闪光小徽章（按稀有度雕刻微型几何纹章 + 斜向全息扫光 + 微星芒闪烁），不再显示汉字胶囊</li>
-            <li>明确构建与交付规范：统一只构建固定签名正式版 Release APK，不再产出 Debug 包</li>
+            <li>全端长考试标题与页面标题改为单行自动横向滚动（marquee），不再换行撑高布局，并尊重「减少动态效果」设置</li>
+            <li>新增「玻璃不透明度（5%~90%）」与「模糊柔焦强度（20%~240%）」实时调节滑块及预览条，支持一键恢复默认</li>
+            <li>更新弹窗、使用指引与外观设置浮层改为高遮罩磨砂玻璃（Frosted Matte），彻底消除背景透字干扰</li>
+            <li>移除顶部「已连：新教育」胶囊，将多平台查分入口收起至「我的 → 设置与账号 → 查分平台账号」，并将「我的」菜单按「成绩与回顾 / 设置与账号」清晰分组</li>
+            <li>大幅提升成就殿堂正方形方格内的徽章主体占比，消除「框大徽章小」的留白感</li>
           </ul>
           <div class="checksum-box">
             <div class="checksum-meta">
               <span>安装包校验 (SHA-256)</span>
-              <code id="sha256Text">D3A9E8F5C158619DEED62D3C9218D58A1EE67E22CD56D1B06BD1B4F836BBACF0</code>
+              <code id="sha256Text">8C5BCFE9892CC88E0339AEA3F714FFAE7463F2CCB1B413B12F69A910B87F19E1</code>
             </div>
             <button type="button" class="copy-btn" id="copyShaBtn">复制校验码</button>
           </div>
@@ -371,7 +371,7 @@
               <span class="step-num">01</span>
               <div>
                 <strong>下载并安装 Android 安装包</strong>
-                <p>从上方直接下载 <code id="installFileName">gradebook-personal-1.0.1.apk</code>，支持 Android 8.0 及以上手机与平板。</p>
+                <p>从上方直接下载 <code id="installFileName">gradebook-personal-1.0.2.apk</code>，支持 Android 8.0 及以上手机与平板。</p>
               </div>
             </li>
             <li>

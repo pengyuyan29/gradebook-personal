@@ -18,6 +18,8 @@ data class Appearance(
     val dark: Boolean = false,
     val reduceTransparency: Boolean = false,
     val reduceMotion: Boolean = false,
+    val glassOpacity: Float = 0.25f,
+    val glassBlur: Float = 1.0f,
 )
 
 val LocalAppearance = staticCompositionLocalOf { Appearance() }
@@ -116,10 +118,16 @@ fun GradeTheme(
     mode: String,
     reduceTransparency: Boolean = false,
     reduceMotion: Boolean = false,
+    glassOpacity: Float = 0.25f,
+    glassBlur: Float = 1.0f,
     content: @Composable () -> Unit,
 ) {
     val dark = mode == "dark" || (mode == "system" && isSystemInDarkTheme())
-    CompositionLocalProvider(LocalAppearance provides Appearance(dark, reduceTransparency, reduceMotion)) {
+    val safeOpacity = glassOpacity.coerceIn(0.05f, 0.90f)
+    val safeBlur = glassBlur.coerceIn(0.2f, 2.4f)
+    CompositionLocalProvider(
+        LocalAppearance provides Appearance(dark, reduceTransparency, reduceMotion, safeOpacity, safeBlur),
+    ) {
         MaterialTheme(
             colorScheme = animatedColors(gradeColors(dark), reduceMotion),
             typography = Typography(

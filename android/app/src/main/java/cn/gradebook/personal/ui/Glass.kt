@@ -92,25 +92,32 @@ fun Modifier.clearLiquidGlass(
     val layer = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Unspecified) }
     val density = LocalDensity.current
-    val blurPx = with(density) { blurRadius.toPx() }
+    val effectiveBlur = (blurRadius.value * appearance.glassBlur).coerceIn(0f, 36f).dp
+    val blurPx = with(density) { effectiveBlur.toPx() }
     val rimPx = with(density) { rimWidth.toPx() }
     val cornerPx = with(density) { cornerRadius.toPx() }
     val lens = remember { if (Build.VERSION.SDK_INT >= 33) ClearCrystalLens() else null }
     val api31Blur = remember(blurPx) { if (blurPx > 0.5f) BlurEffect(blurPx, blurPx, TileMode.Clamp) else null }
 
-    // 极薄纯无色透光膜（不压黑、不发灰，靠投影与折光边建立立体感）
+    // 随用户「玻璃不透明度」设置实时调节透光膜浓度（默认 0.25f 为标准高透，越高越接近磨砂实色）
+    val op = appearance.glassOpacity.coerceIn(0.05f, 0.90f)
+    val lightTop = (tintAlphaLight * 1.35f + (op - 0.25f) * 1.15f).coerceIn(0.04f, 0.94f)
+    val lightBot = (tintAlphaLight * 0.55f + (op - 0.25f) * 1.05f).coerceIn(0.02f, 0.90f)
+    val darkTop = (tintAlphaDark * 0.72f + (op - 0.25f) * 0.45f).coerceIn(0.04f, 0.50f)
+    val darkBot = (tintAlphaDark * 0.48f + (op - 0.25f) * 1.10f).coerceIn(0.06f, 0.92f)
+
     val glassFill = if (dark) {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (liveGlass) tintAlphaDark * 0.72f else 0.16f),
-                Color(0xFF1F2025).copy(alpha = if (liveGlass) tintAlphaDark * 0.48f else 0.72f),
+                Color.White.copy(alpha = if (liveGlass) darkTop else (0.14f + op * 0.2f).coerceAtMost(0.4f)),
+                Color(0xFF1F2025).copy(alpha = if (liveGlass) darkBot else (0.68f + op * 0.3f).coerceAtMost(0.95f)),
             ),
         )
     } else {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (liveGlass) tintAlphaLight * 1.35f else 0.78f),
-                Color.White.copy(alpha = if (liveGlass) tintAlphaLight * 0.55f else 0.62f),
+                Color.White.copy(alpha = if (liveGlass) lightTop else (0.72f + op * 0.25f).coerceAtMost(0.96f)),
+                Color.White.copy(alpha = if (liveGlass) lightBot else (0.58f + op * 0.35f).coerceAtMost(0.94f)),
             ),
         )
     }
@@ -180,6 +187,78 @@ fun Modifier.clearLiquidGlass(
             drawContent()
         }
         .border(1.1.dp, outerRim, shape)
+}
+
+/**
+ * 磨砂玻璃（Frosted Matte Glass）修饰符：
+ * 用于更新弹窗、使用指引等强阅读弹窗——高模糊 + 高遮罩丝滑磨砂膜，彻底杜绝底层文字透出干扰阅读。
+ */
+fun Modifier.frostedGlass(
+    backdrop: Backdrop?,
+    shape: Shape = DesignShape.Panel,
+    blurRadius: Dp = 22.dp,
+    elevation: Dp = 20.dp,
+): Modifier = composed {
+    val appearance = LocalAppearance.current
+    val dark = appearance.dark
+    val reduced = appearance.reduceTransparency
+    val liveFrost = !reduced && backdrop != null && Build.VERSION.SDK_INT >= 31
+
+    val frostBg = if (dark) {
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFF282A33).copy(alpha = if (liveFrost) 0.88f else 0.98f),
+                Color(0xFF1E2027).copy(alpha = if (liveFrost) 0.92f else 0.99f),
+            ),
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFFFCFCFE).copy(alpha = if (liveFrost) 0.88f else 0.98f),
+                Color(0xFFF3F4F8).copy(alpha = if (liveFrost) 0.92f else 0.99f),
+            ),
+        )
+    }
+    val rim = if (dark) {
+        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.16f)))
+    } else {
+        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.07f), Color.White.copy(alpha = 0.85f)))
+    }
+
+    if (!liveFrost || backdrop == null) {
+        return@composed this
+            .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.14f), spotColor = Color.Black.copy(alpha = if (dark) 0.56f else 0.18f))
+            .clip(shape)
+            .background(frostBg, shape)
+            .border(0.95.dp, rim, shape)
+    }
+
+    val layer = rememberGraphicsLayer()
+    var origin by remember { mutableStateOf(Offset.Unspecified) }
+    val density = LocalDensity.current
+    val blurPx = with(density) { (blurRadius.value * appearance.glassBlur.coerceAtLeast(0.75f)).coerceIn(14f, 40f).dp.toPx() }
+    val frostBlur = remember(blurPx) { BlurEffect(blurPx, blurPx, TileMode.Clamp) }
+
+    this
+        .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = if (dark) 0.48f else 0.12f), spotColor = Color.Black.copy(alpha = if (dark) 0.60f else 0.16f))
+        .onGloballyPositioned { origin = it.positionInRoot() }
+        .clip(shape)
+        .drawWithContent {
+            if (origin != Offset.Unspecified && backdrop.origin != Offset.Unspecified && size.width > 1f && size.height > 1f) {
+                val offset = origin - backdrop.origin
+                val pad = (blurPx * 1.6f).coerceAtLeast(16f)
+                val recW = (size.width + pad * 2).toInt().coerceAtLeast(1)
+                val recH = (size.height + pad * 2).toInt().coerceAtLeast(1)
+                layer.record(size = IntSize(recW, recH)) {
+                    translate(pad - offset.x, pad - offset.y) { drawLayer(backdrop.layer) }
+                }
+                layer.renderEffect = frostBlur
+                translate(-pad, -pad) { drawLayer(layer) }
+            }
+            drawRect(brush = frostBg)
+            drawContent()
+        }
+        .border(0.95.dp, rim, shape)
 }
 
 /**

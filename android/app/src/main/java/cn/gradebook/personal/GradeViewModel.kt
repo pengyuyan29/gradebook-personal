@@ -107,6 +107,8 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     var theme by mutableStateOf(prefs.theme); private set
     var reduceTransparency by mutableStateOf(prefs.reduceTransparency); private set
     var reduceMotion by mutableStateOf(prefs.reduceMotion); private set
+    var glassOpacity by mutableStateOf(prefs.glassOpacity); private set
+    var glassBlur by mutableStateOf(prefs.glassBlur); private set
 
     init {
         val snap = repository.load()
@@ -190,6 +192,21 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     fun updateTheme(value: String) { theme = value; prefs.theme = value }
     fun updateTransparency(value: Boolean) { reduceTransparency = value; prefs.reduceTransparency = value }
     fun updateMotion(value: Boolean) { reduceMotion = value; prefs.reduceMotion = value }
+    fun updateGlassOpacity(value: Float) {
+        val v = value.coerceIn(0.05f, 0.90f)
+        glassOpacity = v
+        prefs.glassOpacity = v
+    }
+    fun updateGlassBlur(value: Float) {
+        val v = value.coerceIn(0.2f, 2.4f)
+        glassBlur = v
+        prefs.glassBlur = v
+    }
+    fun resetGlassStyle() {
+        updateTransparency(false)
+        updateGlassOpacity(0.25f)
+        updateGlassBlur(1.0f)
+    }
     fun dismissNotice() { state = state.copy(notice = null) }
     fun clearSyncError() { state = state.copy(xjySyncError = null) }
     fun refresh() = applySnapshot(repository.load())

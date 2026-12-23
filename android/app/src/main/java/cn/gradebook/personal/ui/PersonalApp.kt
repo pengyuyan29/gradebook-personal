@@ -217,7 +217,6 @@ fun GradeApp(model: GradeViewModel) {
                             backdrop = backdrop,
                             onCreateExam = { editingExamId = -1 },
                             onImportSheet = { showImportSheet = true },
-                            onOpenSync = { openSyncSheet() },
                             modifier = Modifier
                                 .widthIn(max = maxContentWidth)
                                 .fillMaxWidth()
@@ -362,20 +361,12 @@ private fun PersonalTopGlassBar(
     backdrop: Backdrop,
     onCreateExam: () -> Unit,
     onImportSheet: () -> Unit,
-    onOpenSync: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = model.state
     val profile = state.snapshot.profile
     val reducedMotion = LocalAppearance.current.reduceMotion
-    val connected = state.connectedPlatforms
-    val anyBound = connected.isNotEmpty()
-    val boundLabel = when {
-        state.xjySyncing -> "${state.syncingPlatform?.shortName ?: ""}同步中…"
-        connected.size == 1 -> "已连 ${connected.single().shortName}"
-        connected.size > 1 -> "已连 ${connected.size} 平台"
-        else -> "连接查分平台"
-    }
+    val anyBound = state.connectedPlatforms.isNotEmpty()
 
     val syncInteraction = remember { MutableInteractionSource() }
     val syncPressed by syncInteraction.collectIsPressedAsState()
@@ -395,46 +386,12 @@ private fun PersonalTopGlassBar(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                softWrap = false,
+                modifier = Modifier.weight(1f).marqueeTitle(),
             )
         }
 
         if (showDataControls) {
-            Row(
-                modifier = Modifier
-                    .height(42.dp)
-                    .clearLiquidGlass(
-                        backdrop = backdrop,
-                        shape = DesignShape.Pill,
-                        cornerRadius = 21.dp,
-                        blurRadius = 2.0.dp,
-                        rimWidth = 12.dp,
-                        tintAlphaLight = 0.08f,
-                        tintAlphaDark = 0.14f,
-                        elevation = 10.dp,
-                    )
-                    .clickable(onClick = onOpenSync)
-                    .padding(horizontal = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = if (anyBound) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = if (anyBound) Green else NumberAccent,
-                )
-                Text(
-                    text = boundLabel,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
             if (!padStyle) Spacer(Modifier.weight(1f))
 
             if (padStyle && profile.className.isNotBlank()) {
@@ -681,7 +638,7 @@ fun PageHeader(title: String, trailing: String? = null) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+        Text(title, Modifier.weight(1f).marqueeTitle(), style = MaterialTheme.typography.headlineLarge, maxLines = 1, softWrap = false)
         if (!trailing.isNullOrBlank()) {
             Text(trailing, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }

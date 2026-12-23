@@ -3,7 +3,7 @@
 > 面向学生个人的完全离线单机版 Android 成绩管理与学情分析客户端（MIT 开源）。独立包名 `cn.gradebook.personal`，可与班级版 [`pengyuyan29/grade-manager`](https://github.com/pengyuyan29/grade-manager) 共存安装。
 
 - **开源官网与下载**：https://pengyuyan29.github.io/gradebook-personal/
-- **最新安装包下载**：[`gradebook-personal-1.0.1.apk`](https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.1/gradebook-personal-1.0.1.apk)
+- **最新安装包下载**：[`gradebook-personal-1.0.2.apk`](https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.2/gradebook-personal-1.0.2.apk)
 
 ---
 

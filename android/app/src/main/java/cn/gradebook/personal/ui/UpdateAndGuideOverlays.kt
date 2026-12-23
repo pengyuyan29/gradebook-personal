@@ -69,7 +69,7 @@ fun AppUpdateOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.34f else 0.18f))
+            .background(Color.Black.copy(alpha = if (dark) 0.48f else 0.28f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -79,20 +79,12 @@ fun AppUpdateOverlay(
             .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val surfaceMod = if (backdrop != null) {
-            Modifier.clearLiquidGlass(
-                backdrop = backdrop,
-                shape = DesignShape.Panel,
-                cornerRadius = 30.dp,
-                blurRadius = 4.0.dp,
-                rimWidth = 18.dp,
-                tintAlphaLight = 0.30f,
-                tintAlphaDark = 0.38f,
-                elevation = 22.dp,
-            )
-        } else {
-            Modifier.cleanSurface(shape = DesignShape.Panel)
-        }
+        val surfaceMod = Modifier.frostedGlass(
+            backdrop = backdrop,
+            shape = DesignShape.Panel,
+            blurRadius = 24.dp,
+            elevation = 22.dp,
+        )
 
         Column(
             modifier = Modifier
@@ -291,25 +283,17 @@ fun AppGuideOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.36f else 0.18f))
+            .background(Color.Black.copy(alpha = if (dark) 0.48f else 0.28f))
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val surfaceMod = if (backdrop != null) {
-            Modifier.clearLiquidGlass(
-                backdrop = backdrop,
-                shape = DesignShape.Panel,
-                cornerRadius = 30.dp,
-                blurRadius = 4.0.dp,
-                rimWidth = 18.dp,
-                tintAlphaLight = 0.32f,
-                tintAlphaDark = 0.40f,
-                elevation = 22.dp,
-            )
-        } else {
-            Modifier.cleanSurface(shape = DesignShape.Panel)
-        }
+        val surfaceMod = Modifier.frostedGlass(
+            backdrop = backdrop,
+            shape = DesignShape.Panel,
+            blurRadius = 24.dp,
+            elevation = 22.dp,
+        )
 
         Column(
             modifier = Modifier

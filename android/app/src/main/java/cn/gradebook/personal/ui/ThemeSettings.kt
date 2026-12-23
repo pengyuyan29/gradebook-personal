@@ -33,10 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.gradebook.personal.GradeViewModel
+import kotlin.math.roundToInt
 
 /**
- * 同根悬浮无色高透液态玻璃外观面板：
- * 直接置于 backdropSource 之上，打开时可实时透出并折射底层「我的」页面内容。
+ * 磨砂质感外观设置浮层：
+ * 支持明暗模式、玻璃不透明度滑块、模糊柔焦强度滑块（实时作用于全部液态玻璃浮条与下方预览胶囊）以及无障碍开关。
  */
 @Composable
 fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: () -> Unit) {
@@ -50,30 +51,26 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.26f else 0.14f))
+            .background(Color.Black.copy(alpha = if (dark) 0.42f else 0.24f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onDismiss,
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
+            .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
-                .heightIn(max = 720.dp)
+                .heightIn(max = 760.dp)
                 .testTag("theme-settings")
-                .clearLiquidGlass(
+                .frostedGlass(
                     backdrop = backdrop,
                     shape = DesignShape.Panel,
-                    cornerRadius = 30.dp,
-                    blurRadius = 4.0.dp,
-                    rimWidth = 18.dp,
-                    tintAlphaLight = 0.28f,
-                    tintAlphaDark = 0.36f,
+                    blurRadius = 22.dp,
                     elevation = 20.dp,
                 )
                 .clickable(
@@ -82,10 +79,10 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                     onClick = {},
                 )
                 .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("外观", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Text("外观与玻璃效果", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -103,11 +100,10 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
 
             Column(
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionTitle("明暗模式")
-                    // 纯无色苹果分段玻璃滑动选择器
                     BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -121,28 +117,23 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                         val offset by animateDpAsState(
                             targetValue = slotW * activeIndex,
                             animationSpec = if (reducedMotion) snap() else spring(dampingRatio = 0.82f, stiffness = 460f),
-                            label = "明暗无色滑块",
+                            label = "明暗滑块",
                         )
                         val thumbFill = when {
                             reducedTrans && dark -> Brush.verticalGradient(listOf(Color(0xFF343438), Color(0xFF2B2B2F)))
                             reducedTrans -> Brush.verticalGradient(listOf(Color.White, Color(0xFFF5F5F7)))
                             dark -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.10f)))
-                            else -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.92f), Color.White.copy(alpha = 0.72f)))
+                            else -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.94f), Color.White.copy(alpha = 0.78f)))
                         }
-                        val thumbRim = if (dark) Color.White.copy(alpha = 0.38f) else Color.White
+                        val thumbRim = if (dark) Color.White.copy(alpha = 0.36f) else Color.White
 
                         Box(
                             modifier = Modifier
                                 .offset(x = offset)
                                 .width(slotW)
-                                .height(48.dp)
+                                .height(46.dp)
                                 .then(
-                                    if (!reducedTrans) Modifier.shadow(
-                                        elevation = 3.dp,
-                                        shape = DesignShape.Control,
-                                        ambientColor = Color.Black.copy(alpha = 0.12f),
-                                        spotColor = Color.Black.copy(alpha = 0.14f),
-                                    ) else Modifier
+                                    if (!reducedTrans) Modifier.shadow(3.dp, DesignShape.Control) else Modifier
                                 )
                                 .clip(DesignShape.Control)
                                 .background(thumbFill, DesignShape.Control)
@@ -155,7 +146,7 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(48.dp)
+                                        .height(46.dp)
                                         .clip(DesignShape.Control)
                                         .selectable(selected, role = Role.RadioButton, onClick = { model.updateTheme(key) })
                                         .testTag("mode-$key"),
@@ -173,18 +164,148 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                     }
                 }
 
+                // 玻璃透明度与模糊度实时调节
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(DesignShape.Card)
-                        .background(if (dark) Color.Black.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.52f), DesignShape.Card)
-                        .border(0.75.dp, if (dark) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.78f), DesignShape.Card)
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                        .background(if (dark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.62f), DesignShape.Card)
+                        .border(0.75.dp, if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.05f), DesignShape.Card)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("液态玻璃调节", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("拖动滑块实时调节导航胶囊与顶栏的通透度", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(
+                            onClick = model::resetGlassStyle,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text("恢复默认", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = NumberAccent)
+                        }
+                    }
+
+                    // 实时预览条（置于彩色网格背景上直观看到透明与模糊变化）
+                    val previewBackdrop = rememberBackdrop()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .clip(DesignShape.Control)
+                            .background(if (dark) Color(0xFF191B22) else Color(0xFFE7ECF6)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .backdropSource(previewBackdrop)
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            listOf("语 126", "数 138", "英 132", "物 91").forEachIndexed { i, t ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(DesignShape.Pill)
+                                        .background(SubjectColors[i % SubjectColors.size].copy(alpha = 0.28f))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                ) {
+                                    Text(t, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.76f)
+                                .height(36.dp)
+                                .clearLiquidGlass(
+                                    backdrop = previewBackdrop,
+                                    shape = DesignShape.Pill,
+                                    cornerRadius = 18.dp,
+                                    blurRadius = 2.2.dp,
+                                    rimWidth = 12.dp,
+                                    elevation = 6.dp,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = if (reducedTrans) "实色模式（无透明）" else "实时玻璃预览",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("玻璃不透明度", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = "${(model.glassOpacity * 100f).roundToInt()}%",
+                                style = TabularStyle,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = NumberAccent,
+                            )
+                        }
+                        Slider(
+                            value = model.glassOpacity,
+                            onValueChange = model::updateGlassOpacity,
+                            valueRange = 0.05f..0.90f,
+                            enabled = !reducedTrans,
+                            colors = SliderDefaults.colors(
+                                thumbColor = NumberAccent,
+                                activeTrackColor = NumberAccent,
+                            ),
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("极透水晶", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("浓雾磨砂", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("模糊柔焦强度", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                text = "${(model.glassBlur * 100f).roundToInt()}%",
+                                style = TabularStyle,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = NumberAccent,
+                            )
+                        }
+                        Slider(
+                            value = model.glassBlur,
+                            onValueChange = model::updateGlassBlur,
+                            valueRange = 0.2f..2.4f,
+                            enabled = !reducedTrans,
+                            colors = SliderDefaults.colors(
+                                thumbColor = NumberAccent,
+                                activeTrackColor = NumberAccent,
+                            ),
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("清晰锐利", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("柔和磨砂", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(DesignShape.Card)
+                        .background(if (dark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.62f), DesignShape.Card)
+                        .border(0.75.dp, if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.05f), DesignShape.Card)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     PreferenceSwitch(
-                        title = "减少透明效果",
-                        description = "使用实色表面与导航，增强内容对比",
+                        title = "完全关闭透明（实色模式）",
+                        description = "所有浮条与导航改用纯实色表面，对比度最高",
                         value = model.reduceTransparency,
                         tag = "reduce-transparency",
                         onChange = model::updateTransparency,
@@ -192,7 +313,7 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                     GlassDivider()
                     PreferenceSwitch(
                         title = "减少动态效果",
-                        description = "简化页面切换与弹簧回弹动效",
+                        description = "简化页面切换、跑马灯滚动与弹簧回弹动效",
                         value = model.reduceMotion,
                         tag = "reduce-motion",
                         onChange = model::updateMotion,

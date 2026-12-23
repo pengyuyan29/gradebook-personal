@@ -5,6 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -39,6 +41,16 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+
+/** 长标题单行横向跑马灯滚动（遵守「减少动态效果」无障碍设置）。 */
+fun Modifier.marqueeTitle(): Modifier = composed {
+    if (LocalAppearance.current.reduceMotion) this
+    else this.basicMarquee(
+        iterations = Int.MAX_VALUE,
+        initialDelayMillis = 1200,
+        velocity = 34.dp,
+    )
+}
 
 /** 极简纯净卡片：无多余色彩，保持锐利清晰以衬托上方悬浮高透液态玻璃的折射效果。 */
 @Composable

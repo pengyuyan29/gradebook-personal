@@ -322,13 +322,13 @@ fun AchievementShowcaseCrest(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(this.size.width / 2f, this.size.height / 2f)
-            val r = minOf(this.size.width, this.size.height) * 0.45f
+            val r = minOf(this.size.width, this.size.height) * 0.49f
 
             if (!unlocked) {
                 val lockedBg = if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)
                 val lockedStroke = if (dark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.13f)
                 drawCrestDecorations(rarity, c, r, lockedStroke, lockedStroke, 1f, unlocked = false)
-                drawCrestShape(rarity, c, r * 0.78f, Brush.verticalGradient(listOf(lockedBg, lockedBg)), lockedStroke, 1.2.dp.toPx(), sheenPhase = -99f, sheenColor = Color.Transparent)
+                drawCrestShape(rarity, c, r * 0.84f, Brush.verticalGradient(listOf(lockedBg, lockedBg)), lockedStroke, 1.2.dp.toPx(), sheenPhase = -99f, sheenColor = Color.Transparent)
                 return@Canvas
             }
 
@@ -386,7 +386,7 @@ fun AchievementShowcaseCrest(
             drawCrestShape(
                 rarity = rarity,
                 center = c,
-                radius = r * 0.76f,
+                radius = r * 0.84f,
                 fill = fillBrush,
                 stroke = fx.highlight.copy(alpha = 0.90f),
                 strokeWidth = 1.75.dp.toPx(),
@@ -397,13 +397,13 @@ fun AchievementShowcaseCrest(
             // 6. 徽章顶部柔和镜面弧光
             drawCircle(
                 brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.Transparent)),
-                radius = r * 0.46f,
+                radius = r * 0.50f,
                 center = Offset(c.x, c.y - r * 0.16f),
             )
         }
 
-        // 中央定制矢量图腾（微偏移匹配传说/史诗视觉重心）
-        val glyphSize = size * 0.36f
+        // 中央定制矢量图腾（随纹章放大，饱满精致）
+        val glyphSize = size * 0.41f
         val yOffset = if (rarity == "legend") (-size * 0.02f) else 0.dp
         if (achievementId.isNotBlank()) {
             AchievementGlyphIcon(
@@ -1108,7 +1108,7 @@ private fun AchievementWallCard(
             .border(if (isEquipped) 1.5.dp else 0.85.dp, borderBrush, tileShape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onInspectClick)
             .semantics { contentDescription = "${item.name}，${item.rarityLabel}，${if (item.unlocked) "已解锁" else "未解锁"}" }
-            .padding(horizontal = 6.dp, vertical = 7.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
     ) {
         // 左上角：稀有度微晶点 / 未解锁小锁
         if (item.unlocked) {
@@ -1170,31 +1170,36 @@ private fun AchievementWallCard(
             }
         }
 
-        // 中央勋章本体 + 底部精简标题
-        Column(
+        // 中央大尺寸勋章本体（自适应撑满正方形方格 ~76%）+ 底部紧贴单行标题
+        BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            contentAlignment = Alignment.Center,
         ) {
-            Spacer(Modifier.height(2.dp))
-            AchievementShowcaseCrest(
-                rarity = item.rarity,
-                unlocked = item.unlocked,
-                size = 54.dp,
-                achievementId = item.id,
-                expired = item.status == "expired",
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = item.name,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                fontWeight = if (item.unlocked) FontWeight.Bold else FontWeight.Medium,
-                color = if (item.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
+            val crestSize = (maxWidth * 0.76f).coerceIn(66.dp, 94.dp)
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AchievementShowcaseCrest(
+                    rarity = item.rarity,
+                    unlocked = item.unlocked,
+                    size = crestSize,
+                    achievementId = item.id,
+                    expired = item.status == "expired",
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = item.name,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    fontWeight = if (item.unlocked) FontWeight.Bold else FontWeight.Medium,
+                    color = if (item.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         // 底部未解锁微进度条（仅 2dp 细线，保持正方形干净精致）

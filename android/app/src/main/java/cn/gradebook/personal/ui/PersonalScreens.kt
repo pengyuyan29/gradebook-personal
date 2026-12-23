@@ -212,24 +212,13 @@ private fun PersonalWelcomeCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconTile(Icons.Rounded.AutoGraph, NumberAccent, 46)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("欢迎使用成绩册 · 个人版", style = MaterialTheme.typography.titleLarge)
-                Text("支持查分平台同步、Excel/CSV 全班成绩单导入与离线手录，数据全部保存在本机", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("欢迎使用成绩册 · 个人版", style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false, modifier = Modifier.marqueeTitle())
+                Text("支持查分平台同步、Excel/CSV 成绩单导入与离线手录，数据全部留在本地", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         GlassDivider()
-        Text("选择学校查分平台一键导入", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SyncPlatform.entries.take(2).forEach { p ->
-                GlassPrimaryButton(p.displayName, onClick = { onSync(p) }, modifier = Modifier.weight(1f))
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SyncPlatform.entries.drop(2).forEach { p ->
-                GlassSecondaryButton(p.displayName, onClick = { onSync(p) }, modifier = Modifier.weight(1f))
-            }
-        }
-        GlassDivider()
-        GlassPrimaryButton("导入全班 / 历次成绩单（Excel · CSV · 粘贴）", onClick = onImportSheet, modifier = Modifier.fillMaxWidth())
+        GlassPrimaryButton("绑定查分平台账号同步", onClick = { onSync(SyncPlatform.XINJIAOYU) }, modifier = Modifier.fillMaxWidth())
+        GlassSecondaryButton("导入全班 / 历次成绩单（.xlsx · .csv）", onClick = onImportSheet, modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GlassSecondaryButton("手动录入考试", onClick = onCreate, modifier = Modifier.weight(1f))
             GlassSecondaryButton("体验示例数据", onClick = onDemo, modifier = Modifier.weight(1f))
@@ -453,7 +442,7 @@ private fun InCardExamRow(exam: Exam, rate: Double?, selected: Boolean = false, 
     ) {
         IconTile(Icons.Rounded.CalendarMonth, MaterialTheme.colorScheme.onSurfaceVariant, 36)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(exam.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(exam.name, Modifier.marqueeTitle(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -475,7 +464,7 @@ private fun ExamCard(exam: Exam, rate: Double?, onClick: () -> Unit) {
     InteractiveGlassCard(onClick = onClick, contentPadding = PaddingValues(15.dp)) {
         IconTile(Icons.Rounded.CalendarMonth, MaterialTheme.colorScheme.onSurfaceVariant, 42)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(exam.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(exam.name, Modifier.marqueeTitle(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -537,7 +526,13 @@ fun ScoresScreen(
                 HeroGlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "${exam.name} · ${scoreGroupFullLabel(activeGroup)}",
+                                Modifier.marqueeTitle(),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                             val sourceTag = storedExam?.sourceLabel() ?: "手动录入"
                             Text("${exam.term} · ${exam.date.ifBlank { "日期未设置" }} · $sourceTag", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         }
@@ -891,6 +886,7 @@ fun ProfileScreen(
     val equipped = state.equippedAchievement
 
     var showProfileEditor by remember { mutableStateOf(false) }
+    var showBackupDialog by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var pendingImportJson by remember { mutableStateOf<String?>(null) }
 
@@ -935,9 +931,17 @@ fun ProfileScreen(
         state.data?.exams?.asReversed()?.firstNotNullOfOrNull { e -> student?.records?.get(e.id)?.total?.classRank }
     }
     val connectedPlatforms = state.connectedPlatforms
-    val syncSubtitle = remember(connectedPlatforms) {
-        if (connectedPlatforms.isEmpty()) "支持新教育 / 好分数 / 智学网 / 七天网络"
-        else "已连接：${connectedPlatforms.joinToString("、") { it.displayName }}"
+    val accountBadge = remember(connectedPlatforms) {
+        when {
+            connectedPlatforms.isEmpty() -> "未绑定"
+            connectedPlatforms.size == 1 -> "${connectedPlatforms.single().displayName} · 已连"
+            else -> "${connectedPlatforms.first().displayName}等 ${connectedPlatforms.size} 个"
+        }
+    }
+    val appearanceBadge = remember(model.theme, model.reduceTransparency, model.glassOpacity) {
+        val modeLabel = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" }
+        if (model.reduceTransparency) "$modeLabel · 实色"
+        else "$modeLabel · 透明 ${(model.glassOpacity * 100).toInt()}%"
     }
 
     val profileHeader: @Composable () -> Unit = {
@@ -969,60 +973,13 @@ fun ProfileScreen(
         }
     }
 
-    val xjyCard: @Composable () -> Unit = {
+    val dataToolsCard: @Composable () -> Unit = {
         PaperCard {
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable { onOpenSync(connectedPlatforms.firstOrNull() ?: SyncPlatform.XINJIAOYU) },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                IconTile(
-                    if (connectedPlatforms.isNotEmpty()) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
-                    if (connectedPlatforms.isNotEmpty()) Green else NumberAccent,
-                    42,
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("多平台查分同步", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(syncSubtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SyncPlatform.entries.forEach { p ->
-                    val linked = state.isPlatformConnected(p)
-                    Row(
-                        modifier = Modifier
-                            .clip(DesignShape.Pill)
-                            .background(if (linked) Green.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant)
-                            .border(0.75.dp, if (linked) Green.copy(alpha = 0.4f) else Color.Transparent, DesignShape.Pill)
-                            .clickable { onOpenSync(p) }
-                            .padding(horizontal = 11.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(if (linked) Green else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)))
-                        Text(p.displayName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (linked) Green else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
-
-    val settingsCard: @Composable () -> Unit = {
-        val updateBadge = when {
-            state.checkingUpdate -> "检查中…"
-            state.availableUpdate != null -> "发现 v${state.availableUpdate.versionName}"
-            else -> "v${BuildConfig.VERSION_NAME}"
-        }
-        PaperCard {
-            SectionTitle("功能与数据管理")
+            SectionTitle("成绩与回顾")
             SettingRow(
                 icon = Icons.Rounded.TableView,
                 label = "导入全班 / 历次成绩单",
-                value = ".xlsx / .csv / 粘贴",
+                value = ".xlsx · .csv",
                 onClick = onImportSheet,
             )
             GlassDivider()
@@ -1039,24 +996,40 @@ fun ProfileScreen(
             )
             GlassDivider()
             SettingRow(
-                icon = Icons.Rounded.UploadFile,
-                label = "导出本地 JSON 备份",
-                onClick = {
-                    val fileName = "gradebook-personal-${LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)}.json"
-                    exportLauncher.launch(fileName)
-                },
+                icon = Icons.Rounded.SaveAlt,
+                label = "本地 JSON 备份与恢复",
+                onClick = { showBackupDialog = true },
             )
-            GlassDivider()
+            if (state.snapshot.exams.isEmpty()) {
+                GlassDivider()
+                SettingRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    label = "导入 3 场示例考试体验",
+                    onClick = model::seedDemoData,
+                )
+            }
+        }
+    }
+
+    val settingsCard: @Composable () -> Unit = {
+        val updateBadge = when {
+            state.checkingUpdate -> "检查中…"
+            state.availableUpdate != null -> "发现 v${state.availableUpdate.versionName}"
+            else -> "v${BuildConfig.VERSION_NAME}"
+        }
+        PaperCard {
+            SectionTitle("设置与账号")
             SettingRow(
-                icon = Icons.Rounded.Download,
-                label = "从 JSON 备份恢复 / 合并",
-                onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                icon = if (connectedPlatforms.isNotEmpty()) Icons.Rounded.CloudDone else Icons.Rounded.ManageAccounts,
+                label = "查分平台账号",
+                value = accountBadge,
+                onClick = { onOpenSync(connectedPlatforms.firstOrNull() ?: SyncPlatform.XINJIAOYU) },
             )
             GlassDivider()
             SettingRow(
                 icon = Icons.Rounded.Contrast,
-                label = "外观与玻璃效果",
-                value = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" },
+                label = "外观与透明度",
+                value = appearanceBadge,
                 onClick = onOpenAppearance,
             )
             GlassDivider()
@@ -1072,14 +1045,6 @@ fun ProfileScreen(
                 label = "使用指引",
                 onClick = { model.openGuide(GuideMode.FRESH_INSTALL) },
             )
-            if (state.snapshot.exams.isEmpty()) {
-                GlassDivider()
-                SettingRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    label = "导入 3 场示例考试体验",
-                    onClick = model::seedDemoData,
-                )
-            }
         }
     }
 
@@ -1134,7 +1099,7 @@ fun ProfileScreen(
             }
         },
         dualRight = {
-            xjyCard()
+            dataToolsCard()
             settingsCard()
             if (state.snapshot.exams.isNotEmpty()) {
                 GlassSecondaryButton(
@@ -1147,7 +1112,6 @@ fun ProfileScreen(
         },
         compactContent = {
             item { profileHeader() }
-            item { xjyCard() }
             item {
                 AchievementEntryCard(
                     archive = state.myAchievements,
@@ -1156,13 +1120,8 @@ fun ProfileScreen(
                     onClick = onOpenAchievements,
                 )
             }
+            item { dataToolsCard() }
             item { settingsCard() }
-            item {
-                PaperCard {
-                    SectionTitle("关于成绩册·个人版")
-                    Text("版本 ${BuildConfig.VERSION_NAME} · 离线单机架构，数据 100% 保存在本机。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
             if (state.snapshot.exams.isNotEmpty()) {
                 item {
                     GlassSecondaryButton(
@@ -1173,8 +1132,46 @@ fun ProfileScreen(
                     )
                 }
             }
+            item {
+                Text(
+                    text = "成绩册·个人版 v${BuildConfig.VERSION_NAME} · 纯本地单机存储",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                )
+            }
         },
     )
+
+    if (showBackupDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackupDialog = false },
+            containerColor = if (dark) Color(0xFF23252B) else Color.White,
+            shape = DesignShape.Card,
+            title = { Text("本地 JSON 备份与恢复") },
+            text = { Text("所有考试成绩与缓存的小题答题卡均可打包导出为一个 JSON 文件，换机时随时合并或恢复。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showBackupDialog = false
+                        val fileName = "gradebook-personal-${LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)}.json"
+                        exportLauncher.launch(fileName)
+                    },
+                ) { Text("导出备份", fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        onClick = {
+                            showBackupDialog = false
+                            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                        },
+                    ) { Text("导入恢复") }
+                    TextButton(onClick = { showBackupDialog = false }) { Text("取消") }
+                }
+            },
+        )
+    }
 
     if (showProfileEditor) {
         ProfileEditDialog(

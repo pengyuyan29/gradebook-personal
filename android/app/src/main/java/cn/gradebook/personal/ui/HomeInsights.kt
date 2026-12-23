@@ -41,10 +41,10 @@ internal fun ExamPicker(
         ) {
             Text(
                 text = title,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false).marqueeTitle(),
                 style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                softWrap = false,
             )
             Icon(Icons.Rounded.ExpandMore, null, Modifier.size(20.dp))
         }

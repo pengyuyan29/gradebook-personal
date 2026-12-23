@@ -1,27 +1,28 @@
 {
     "platform":  "android",
     "appName":  "成绩册·个人版",
-    "versionName":  "1.0.1",
-    "versionCode":  101,
+    "versionName":  "1.0.2",
+    "versionCode":  102,
     "minSupportedCode":  1,
     "forceUpdate":  false,
-    "releasedAt":  "2026-12-22",
-    "fileName":  "gradebook-personal-1.0.1.apk",
-    "downloadUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.1/gradebook-personal-1.0.1.apk",
-    "githubReleaseUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/tag/v1.0.1",
-    "sha256":  "D3A9E8F5C158619DEED62D3C9218D58A1EE67E22CD56D1B06BD1B4F836BBACF0",
-    "sizeBytes":  1708772,
+    "releasedAt":  "2026-12-23",
+    "fileName":  "gradebook-personal-1.0.2.apk",
+    "downloadUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/download/v1.0.2/gradebook-personal-1.0.2.apk",
+    "githubReleaseUrl":  "https://github.com/pengyuyan29/gradebook-personal/releases/tag/v1.0.2",
+    "sha256":  "8C5BCFE9892CC88E0339AEA3F714FFAE7463F2CCB1B413B12F69A910B87F19E1",
+    "sizeBytes":  1725153,
     "minAndroid":  "Android 8.0+",
     "highlights":  [
-                       "横向对比统一仅纳入 ≥6 科全考（九科 / 文理六科等），自动过滤单科/三科小测不干扰趋势与排名",
-                       "成就殿堂重构为 3 列正方形精致流光方格，点击展开大勋章详情卡与一键佩戴",
-                       "名字后方佩戴标识升级为纯图标动态闪光小徽章（不再显示汉字胶囊）"
+                       "长标题统一单行横向跑马灯滚动，不再换行撑高卡片",
+                       "更新弹窗、使用指引与外观面板升级为高可读磨砂玻璃，新增玻璃不透明度与模糊强度滑块调节",
+                       "移除顶部「已连：新教育」条并将查分平台收起至「我的 → 设置与账号」，整理「我的」菜单层级",
+                       "成就殿堂正方形方格内徽章比例显著放大，视觉更饱满精致"
                    ],
     "changelog":  [
-                      "优化横向对比口径：仅纳入至少 6 科的全考（含九科全考、纯理科六科、纯文科六科、3+1+2 六科等），自动过滤周测/单科小测，修复九科与文理六科横比断线问题，且单场仍可随时查看小测明细",
-                      "跨场总分排名与连续进步类成就同步改为仅在全考序列求值，避免被单科或三科小测误解锁或打断连持",
-                      "重构成就殿堂为精致的移动端 3 列正方形流光方格（平板 5–6 列），大幅提升同屏密度；点击任意方格弹出大勋章详情窗查看解锁条件与佩戴",
-                      "将名字后方显示的成就标识升级为纯图标动态闪光小徽章（按稀有度雕刻微型几何纹章 + 斜向全息扫光 + 微星芒闪烁），不再显示汉字胶囊",
-                      "明确构建与交付规范：统一只构建固定签名正式版 Release APK，不再产出 Debug 包"
+                      "全端长考试标题与页面标题改为单行自动横向滚动（marquee），不再换行撑高布局，并尊重「减少动态效果」设置",
+                      "新增「玻璃不透明度（5%~90%）」与「模糊柔焦强度（20%~240%）」实时调节滑块及预览条，支持一键恢复默认",
+                      "更新弹窗、使用指引与外观设置浮层改为高遮罩磨砂玻璃（Frosted Matte），彻底消除背景透字干扰",
+                      "移除顶部「已连：新教育」胶囊，将多平台查分入口收起至「我的 → 设置与账号 → 查分平台账号」，并将「我的」菜单按「成绩与回顾 / 设置与账号」清晰分组",
+                      "大幅提升成就殿堂正方形方格内的徽章主体占比，消除「框大徽章小」的留白感"
                   ]
 }

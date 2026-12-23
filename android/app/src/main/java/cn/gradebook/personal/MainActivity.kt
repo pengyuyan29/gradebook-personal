@@ -18,7 +18,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val model: GradeViewModel = viewModel()
-            GradeTheme(model.theme, model.reduceTransparency, model.reduceMotion) {
+            GradeTheme(
+                mode = model.theme,
+                reduceTransparency = model.reduceTransparency,
+                reduceMotion = model.reduceMotion,
+                glassOpacity = model.glassOpacity,
+                glassBlur = model.glassBlur,
+            ) {
                 val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).apply {
