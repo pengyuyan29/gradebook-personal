@@ -142,9 +142,16 @@ try {
 
     $owner = $GithubRepo.Split('/')[0]
     $repoName = $GithubRepo.Split('/')[1]
+    $cnamePath = Join-Path $root 'site/CNAME'
+    $pagesUrl = if (Test-Path -LiteralPath $cnamePath) {
+        $cname = (Get-Content -LiteralPath $cnamePath -Raw -Encoding UTF8).Trim()
+        if ($cname) { "https://$cname/" } else { "https://$owner.github.io/$repoName/" }
+    } else {
+        "https://$owner.github.io/$repoName/"
+    }
     Write-Host "`n=== 全链路发布完成：$tag (Build $versionCode) ===" -ForegroundColor Green
     Write-Host "GitHub Release : https://github.com/$GithubRepo/releases/tag/$tag"
-    Write-Host "GitHub Pages   : https://$owner.github.io/$repoName/"
+    Write-Host "Official Site  : $pagesUrl"
     Write-Host "APK SHA-256    : $apkSha256"
     if ($certSha) { Write-Host "Cert SHA-256   : $certSha" }
 } finally { Pop-Location }
